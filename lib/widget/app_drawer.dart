@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../theme/app_brand.dart';
 import '../providers/session_provider.dart';
 import '../router/nav_destinations.dart';
 import '../widget/user_avatar.dart';
@@ -49,7 +50,7 @@ class AppDrawer extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('DYSONIC', style: theme.textTheme.h4),
+                  Text('SOLACE', style: theme.textTheme.h4),
                   const SizedBox(height: 16),
                   Row(
                     children: [

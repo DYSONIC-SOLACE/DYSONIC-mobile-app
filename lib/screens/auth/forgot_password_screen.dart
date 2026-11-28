@@ -38,8 +38,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return AuthLayout(
       child: AuthCard(
-        title: 'Forgot password?',
-        description: "Enter your email and we'll send you a reset link",
+        title: 'Forgot Password',
+        description:
+            "Enter the email associated with your account and we'll send you a link.",
         footer: ShadButton.link(
           onPressed: busy ? null : () => context.go(AppRoutes.login),
           child: const Text('Back to log in'),
@@ -66,7 +67,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               AppTextField(
                 id: 'email',
                 label: 'Email',
-                placeholder: 'you@example.com',
+                placeholder: 'Enter your email',
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.done,
                 validator: Validators.email,
@@ -74,7 +75,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 24),
               AppButton(
-                label: 'Send reset link',
+                label: 'Send link',
                 isLoading: busy,
                 onPressed: _submit,
               ),

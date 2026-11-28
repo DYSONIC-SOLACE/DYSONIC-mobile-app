@@ -8,16 +8,25 @@ class SignUpController extends AuthFormController with GoogleSsoMixin {
     required String name,
     required String email,
     required String password,
+    String? username,
   }) => runAction<void>(
     () => ref
         .read(authRepositoryProvider)
-        .signUpWithEmail(name: name, email: email, password: password),
+        .signUpWithEmail(
+          name: name,
+          email: email,
+          password: password,
+          username: username,
+        ),
   );
 
   Future<bool> resendVerification(String email) => runAction<void>(
     () =>
         ref.read(authRepositoryProvider).resendVerificationEmail(email: email),
   );
+
+  /// Clears a stale error, e.g. when the user steps back in the flow.
+  void clearError() => state = const AuthFormState();
 }
 
 final signUpControllerProvider =

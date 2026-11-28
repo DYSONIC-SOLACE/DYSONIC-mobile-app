@@ -26,6 +26,12 @@ class GuardedAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<void>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => _inner.resetPassword(token: token, newPassword: newPassword);
+
+  @override
   Future<Result<AuthSession>> signInWithEmail({
     required String email,
     required String password,
@@ -41,7 +47,13 @@ class GuardedAuthRepository implements AuthRepository {
     required String name,
     required String email,
     required String password,
-  }) => _inner.signUpWithEmail(name: name, email: email, password: password);
+    String? username,
+  }) => _inner.signUpWithEmail(
+    name: name,
+    email: email,
+    password: password,
+    username: username,
+  );
 
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) =>
