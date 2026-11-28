@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'providers/setting_provider.dart';
 import 'router/app_router.dart';
+import 'theme/app_brand.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -33,7 +34,7 @@ class DysonicApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(settings.palette),
       appBuilder: (context) => MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        title: 'DYSONIC',
+        title: AppBrand.name,
         theme: Theme.of(context),
         routerConfig: router,
         builder: (context, child) => ShadAppBuilder(child: child!),

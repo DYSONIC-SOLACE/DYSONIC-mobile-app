@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import '../../theme/app_brand.dart';
 
 import '../../router/app_routes.dart';
 import '../../core/util/validators.dart';
@@ -40,23 +41,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(loginControllerProvider);
     final controller = ref.read(loginControllerProvider.notifier);
-    final theme = ShadTheme.of(context);
     final busy = state.isLoading;
 
     return AuthLayout(
       child: AuthCard(
         title: 'Welcome back',
-        description: 'Log in to your DYSONIC account',
-        footer: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('No account yet?', style: theme.textTheme.muted),
-            ShadButton.link(
-              onPressed: busy ? null : () => context.go(AppRoutes.signUp),
-              child: const Text('Sign up'),
-            ),
-          ],
-        ),
+        description:
+            'Sign in to continue managing your ${AppBrand.name} system.',
         child: ShadForm(
           key: _formKey,
           child: Column(
@@ -69,7 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               AppTextField(
                 id: 'email',
                 label: 'Email',
-                placeholder: 'you@example.com',
+                placeholder: 'Enter your email',
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 validator: Validators.email,
@@ -93,9 +84,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 8),
               AppButton(label: 'Log in', isLoading: busy, onPressed: _submit),
               const OrDivider(),
-              SsoButton(
-                label: 'Continue with Google',
+              SsoButton.google(
                 onPressed: busy ? null : controller.signInWithGoogle,
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Create account',
+                variant: AppButtonVariant.accentOutline,
+                onPressed: busy ? null : () => context.go(AppRoutes.signUp),
               ),
             ],
           ),

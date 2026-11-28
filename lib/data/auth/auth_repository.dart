@@ -13,8 +13,13 @@ abstract interface class AuthRepository {
     required String name,
     required String email,
     required String password,
+    String? username,
   });
 
+  Future<Result<void>> resetPassword({
+    required String token,
+    required String newPassword,
+  });
   Future<Result<void>> resendVerificationEmail({required String email});
 
   Future<Result<AuthSession>> signInWithGoogle();

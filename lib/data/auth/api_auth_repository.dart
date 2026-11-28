@@ -71,10 +71,21 @@ class ApiAuthRepository implements AuthRepository {
     required String name,
     required String email,
     required String password,
+    String? username,
   }) => _post('/api/auth/sign-up/email', {
     'name': name,
     'email': email,
     'password': password,
+    if (username != null) 'username': username,
+  });
+
+  @override
+  Future<Result<void>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => _post('/api/auth/reset-password', {
+    'token': token,
+    'newPassword': newPassword,
   });
 
   @override

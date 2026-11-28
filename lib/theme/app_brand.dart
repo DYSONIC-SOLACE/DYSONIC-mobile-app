@@ -1,0 +1,15 @@
+import 'package:flutter/painting.dart';
+
+/// Single source of truth for brand name and raw brand colors.
+abstract final class AppBrand {
+  // The Figma frames say "SOLACE" but the app is DYSONIC. Change here only.
+  static const String name = 'SOLACE';
+
+  static const Color yellow = Color(0xFFEBD036);
+  static const Color ink = Color(0xFF1A1A1A);
+
+  /// Darker golds for use on white, where plain yellow has no contrast.
+  static const Color goldBorder = Color(0xFFCDB52A);
+  static const Color goldRing = Color(0xFFA68F00);
+  static const Color goldText = Color(0xFF7A6A00);
+}

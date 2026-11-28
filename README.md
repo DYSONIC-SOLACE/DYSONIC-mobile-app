@@ -120,3 +120,7 @@ Run this command to clean your code and you won't be confused at reading them
 ```bash
 dart format .
 ```
+
+```bash
+ flutter run -d chrome --web-port 3002
+```

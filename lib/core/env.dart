@@ -4,6 +4,7 @@ abstract final class Env {
     'API_BASE_URL',
     defaultValue: 'https://api.example.com',
   );
+  static const mobileVerifyUrl = String.fromEnvironment('MOBILE_VERIFY_URL');
 
   /// Must be the *Web* OAuth client ID — the same value as GOOGLE_CLIENT_ID
   /// on the backend, so the ID token's audience matches what better-auth checks.

@@ -6,5 +6,7 @@ abstract final class AppRoutes {
   static const account = '/account';
   static const settings = '/settings';
   static const changePassword = '/account/password';
-  static const authPages = {login, signUp, forgotPassword};
+  static const welcome = '/welcome';
+  static const resetPassword = '/reset-password';
+  static const authPages = {welcome, login, signUp, forgotPassword, resetPassword};
 }

@@ -45,3 +45,15 @@ final class EmailNotVerifiedFailure extends Failure {
     super.message = 'Please verify your email before signing in.',
   ]);
 }
+
+final class RateLimitFailure extends Failure {
+  const RateLimitFailure([
+    super.message = 'Too many attempts. Please try again later.',
+  ]) : super(code: 'rate_limited');
+}
+
+final class RecentSignInRequiredFailure extends Failure {
+  const RecentSignInRequiredFailure([
+    super.message = 'Please sign in again to continue.',
+  ]) : super(code: 'recent_sign_in_required');
+}

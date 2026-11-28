@@ -1,33 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class SsoButton extends StatelessWidget {
-  final String label;
-  final IconData icon; // swap for a Google logo asset later
-  final bool loading;
-  final VoidCallback? onPressed;
+import '../core/app_assets.dart';
+import '../theme/app_typography.dart';
 
+class SsoButton extends StatelessWidget {
   const SsoButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.icon = LucideIcons.globe,
+    this.leading,
     this.loading = false,
   });
 
+  factory SsoButton.google({
+    Key? key,
+    String label = 'Continue with Google',
+    required VoidCallback? onPressed,
+    bool loading = false,
+  }) => SsoButton(
+    key: key,
+    label: label,
+    onPressed: onPressed,
+    loading: loading,
+    leading: SvgPicture.asset(AppAssets.googleLogo, width: 18, height: 18),
+  );
+
+  final String label;
+  final Widget? leading;
+  final bool loading;
+  final VoidCallback? onPressed;
+
   @override
   Widget build(BuildContext context) {
+    final colors = ShadTheme.of(context).colorScheme;
+
     return ShadButton.outline(
       width: double.infinity,
+      height: 48,
       enabled: !loading,
       onPressed: onPressed,
       leading: loading
-          ? const SizedBox.square(
-              dimension: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: colors.foreground,
+              ),
             )
-          : Icon(icon, size: 16),
-      child: Text(label),
+          : leading,
+      child: Text(label, style: AppTypography.action),
     );
   }
 }

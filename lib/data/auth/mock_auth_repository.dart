@@ -35,11 +35,20 @@ class MockAuthRepository implements AuthRepository {
     required String name,
     required String email,
     required String password,
+    String? username,
   }) async {
     await _latency();
     return const Success(null);
   }
-
+  
+  @override
+  Future<Result<void>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await _latency();
+    return const Success(null);
+  }
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) async {
     await _latency();

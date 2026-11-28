@@ -9,21 +9,43 @@ Failure mapDioError(DioException e) {
   final code = data is Map && data['code'] is String
       ? data['code'] as String
       : null;
+  final message = _extractMessage(data);
 
   if (status == null) return const NetworkFailure();
-  if (status == 401) return const UnauthorizedFailure();
-  if (status == 403) {
-    return code == 'EMAIL_NOT_VERIFIED'
-        ? const EmailNotVerifiedFailure()
-        : const ForbiddenFailure();
+
+  switch (status) {
+    case 401:
+      return const UnauthorizedFailure();
+    case 403:
+      return switch (code) {
+        'EMAIL_NOT_VERIFIED' => const EmailNotVerifiedFailure(),
+        'RECENT_SIGN_IN_REQUIRED' =>
+          message == null
+              ? const RecentSignInRequiredFailure()
+              : RecentSignInRequiredFailure(message),
+        _ =>
+          message == null
+              ? const ForbiddenFailure()
+              : ForbiddenFailure(message),
+      };
+    case 404:
+      return code == 'USER_NOT_FOUND'
+          ? const UnauthorizedFailure()
+          : const ServerFailure();
+    case 429:
+      return message == null
+          ? const RateLimitFailure()
+          : RateLimitFailure(message);
+    case 400:
+    case 422:
+      return ValidationFailure(message ?? 'Invalid request.');
+    default:
+      return const ServerFailure();
   }
-  if (status == 400 || status == 422) {
-    return ValidationFailure(_extractMessage(data) ?? 'Invalid request.');
-  }
-  return const ServerFailure();
 }
 
-/// Prefers the first field error from the backend's VALIDATION_ERROR body.
+/// Reads the first field error from VALIDATION_ERROR, then `message`
+/// (Better Auth and route errors), then `error` (auth middleware errors).
 String? _extractMessage(Object? data) {
   if (data is! Map) return null;
   final details = data['details'];
@@ -33,8 +55,11 @@ String? _extractMessage(Object? data) {
       return first['message'] as String;
     }
   }
-  final message = data['message'];
-  return message is String ? message : null;
+  for (final key in const ['message', 'error']) {
+    final value = data[key];
+    if (value is String) return value;
+  }
+  return null;
 }
 
 /// Runs [call] and converts any thrown error into an [Err].

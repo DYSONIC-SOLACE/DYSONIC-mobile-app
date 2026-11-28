@@ -3,17 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../theme/app_brand.dart';
 import '../../router/app_routes.dart';
-import '../../core/util/validators.dart';
+import '../../theme/app_motion.dart';
 import '../../widget/app_button.dart';
-import '../../widget/app_password_field.dart';
-import '../../widget/app_text_field.dart';
-import '../../widget/sso_button.dart';
 import 'controllers/sign_up_controller.dart';
+import 'controllers/sign_up_flow_controller.dart';
+import 'steps/email_step.dart';
+import 'steps/name_step.dart';
+import 'steps/password_step.dart';
+import 'steps/username_step.dart';
 import 'widgets/auth_card.dart';
 import 'widgets/auth_error_alert.dart';
 import 'widgets/auth_layout.dart';
-import 'widgets/or_divider.dart';
+import 'widgets/sign_up_stepper.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -23,46 +26,41 @@ class SignUpScreen extends ConsumerStatefulWidget {
 }
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
-  final _formKey = GlobalKey<ShadFormState>();
-  String _password = '';
-  String? _sentTo;
   bool _resent = false;
 
-  Future<void> _submit() async {
-    final form = _formKey.currentState!;
-    if (!form.saveAndValidate()) return;
-    final email = (form.value['email'] as String).trim();
-    final ok = await ref
-        .read(signUpControllerProvider.notifier)
-        .signUp(
-          name: (form.value['name'] as String).trim(),
-          email: email,
-          password: form.value['password'] as String,
-        );
-    if (ok && mounted) setState(() => _sentTo = email);
+  void _back() {
+    ref.read(signUpControllerProvider.notifier).clearError();
+    ref.read(signUpFlowProvider.notifier).goBack();
   }
 
-  Future<void> _resend() async {
+  Future<void> _resend(String email) async {
     final ok = await ref
         .read(signUpControllerProvider.notifier)
-        .resendVerification(_sentTo!);
+        .resendVerification(email);
     if (ok && mounted) setState(() => _resent = true);
   }
 
+  Widget _buildStep(SignUpStep step) => switch (step) {
+    SignUpStep.name => const NameStep(),
+    SignUpStep.email => const EmailStep(),
+    SignUpStep.password => const PasswordStep(),
+    SignUpStep.username => const UsernameStep(),
+  };
+
   @override
   Widget build(BuildContext context) {
+    final flow = ref.watch(signUpFlowProvider);
     final state = ref.watch(signUpControllerProvider);
-    final controller = ref.read(signUpControllerProvider.notifier);
     final theme = ShadTheme.of(context);
     final busy = state.isLoading;
 
-    if (_sentTo != null) {
+    if (flow.isSubmitted) {
       return AuthLayout(
         child: AuthCard(
           title: 'Check your inbox',
           description: _resent
-              ? 'Verification email sent again to $_sentTo.'
-              : 'We sent a verification link to $_sentTo.',
+              ? 'Verification email sent again to ${flow.email}.'
+              : 'We sent a verification link to ${flow.email}.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -74,7 +72,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 label: 'Resend email',
                 variant: AppButtonVariant.outline,
                 isLoading: busy,
-                onPressed: _resend,
+                onPressed: () => _resend(flow.email),
               ),
               const SizedBox(height: 8),
               AppButton(
@@ -88,74 +86,49 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       );
     }
 
-    return AuthLayout(
-      child: AuthCard(
-        title: 'Create an account',
-        description: 'Sign up to start using DYSONIC',
-        footer: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Already have an account?', style: theme.textTheme.muted),
-            ShadButton.link(
-              onPressed: busy ? null : () => context.go(AppRoutes.login),
-              child: const Text('Log in'),
-            ),
-          ],
-        ),
-        child: ShadForm(
-          key: _formKey,
+    // Back (system or arrow) moves to the previous step before leaving.
+    return PopScope(
+      canPop: flow.step.isFirst,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: AuthLayout(
+        onBack: flow.step.isFirst || busy ? null : _back,
+        child: AuthCard(
+          title: 'Create your Account',
+          description: 'Get started with ${AppBrand.name}',
+          footer: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Already have an account?', style: theme.textTheme.muted),
+              ShadButton.link(
+                onPressed: busy ? null : () => context.go(AppRoutes.login),
+                child: const Text('Log in'),
+              ),
+            ],
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (state.failure != null) ...[
-                AuthErrorAlert(failure: state.failure!),
-                const SizedBox(height: 16),
-              ],
-              AppTextField(
-                id: 'name',
-                label: 'Name',
-                placeholder: 'Your name',
-                textInputAction: TextInputAction.next,
-                validator: (v) => Validators.required(v, 'Name'),
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                id: 'email',
-                label: 'Email',
-                placeholder: 'you@example.com',
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: Validators.email,
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppPasswordField(
-                placeholder: 'At least 8 characters',
-                textInputAction: TextInputAction.next,
-                validator: Validators.password,
-                onChanged: (v) => _password = v,
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppPasswordField(
-                id: 'confirmPassword',
-                label: 'Confirm password',
-                placeholder: 'Re-enter your password',
-                textInputAction: TextInputAction.done,
-                validator: Validators.confirmPassword(() => _password),
-                enabled: !busy,
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Create account',
-                isLoading: busy,
-                onPressed: _submit,
-              ),
-              const OrDivider(),
-              SsoButton(
-                label: 'Sign up with Google',
-                onPressed: busy ? null : controller.signInWithGoogle,
+              SignUpStepper(current: flow.step),
+              const SizedBox(height: 32),
+              AnimatedSwitcher(
+                duration: AppMotion.medium,
+                switchInCurve: AppMotion.emphasized,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: Offset(flow.isBack ? -0.08 : 0.08, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(flow.step),
+                  child: _buildStep(flow.step),
+                ),
               ),
             ],
           ),

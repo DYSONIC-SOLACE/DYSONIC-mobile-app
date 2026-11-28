@@ -1314,6 +1314,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 async
+cli_util
 collection
 mime
 stream_channel
@@ -1993,6 +1994,7 @@ file_selector_platform_interface
 file_selector_windows
 flutter_plugin_android_lifecycle
 go_router
+google_fonts
 google_sign_in_android
 google_sign_in_ios
 google_sign_in_web
@@ -2011,6 +2013,13 @@ shared_preferences_android
 shared_preferences_foundation
 shared_preferences_platform_interface
 two_dimensional_scrollables
+url_launcher
+url_launcher_android
+url_launcher_ios
+url_launcher_linux
+url_launcher_macos
+url_launcher_web
+url_launcher_windows
 vector_graphics
 vector_graphics_compiler
 vector_math
@@ -5397,6 +5406,7 @@ plugin_platform_interface
 shared_preferences_linux
 shared_preferences_web
 shared_preferences_windows
+url_launcher_platform_interface
 vector_graphics_codec
 xdg_directories
 
