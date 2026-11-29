@@ -14,13 +14,8 @@ class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showConfirmDialog(
-      context,
-      title: 'Sign out?',
-      description: 'You will need to sign in again to access your account.',
-      confirmLabel: 'Sign out',
-      destructive: true,
-    );
+    final confirmed = await showSignOutDialog(context);
+  
 
     if (!confirmed || !context.mounted) return;
 

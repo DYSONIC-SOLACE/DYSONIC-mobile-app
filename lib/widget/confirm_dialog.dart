@@ -30,7 +30,18 @@ Future<bool> showConfirmDialog(
               ),
       ],
     ),
+    
   );
 
   return result ?? false;
+}
+
+Future<bool> showSignOutDialog(BuildContext context) {
+  return showConfirmDialog(
+    context,
+    title: 'Sign out?',
+    description: 'You will need to sign in again to access your account.',
+    confirmLabel: 'Sign out',
+    destructive: true,
+  );
 }

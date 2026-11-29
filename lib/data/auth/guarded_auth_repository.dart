@@ -65,4 +65,6 @@ class GuardedAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() => _inner.signOut();
+   
+
 }

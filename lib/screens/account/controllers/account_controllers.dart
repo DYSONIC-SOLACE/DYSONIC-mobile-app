@@ -39,6 +39,19 @@ class ChangePasswordController extends AuthFormController {
   );
 }
 
+class RevokeSessionsController extends AuthFormController {
+  Future<bool> submit(String password) => runAction<void>(
+    () => ref
+        .read(accountRepositoryProvider)
+        .revokeOtherSessions(password: password),
+  );
+}
+
+final revokeSessionsControllerProvider =
+    NotifierProvider.autoDispose<RevokeSessionsController, AuthFormState>(
+      RevokeSessionsController.new,
+    );
+
 final updateNameControllerProvider =
     NotifierProvider.autoDispose<UpdateNameController, AuthFormState>(
       UpdateNameController.new,

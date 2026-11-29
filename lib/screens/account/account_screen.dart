@@ -6,7 +6,6 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../data/auth/auth_user.dart';
 import '../../providers/session_provider.dart';
 import '../../router/app_routes.dart';
-import '../../widget/app_drawer.dart';
 import '../../widget/app_section.dart';
 import '../../widget/user_avatar.dart';
 import 'widgets/avatar_picker_sheet.dart';
@@ -31,7 +30,6 @@ class AccountScreen extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
-      drawer: const AppDrawer(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),

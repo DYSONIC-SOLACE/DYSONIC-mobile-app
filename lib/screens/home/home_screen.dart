@@ -4,7 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../data/auth/auth_user.dart';
 import '../../providers/session_provider.dart';
-import '../../widget/app_drawer.dart';
+
 import '../../widget/app_section.dart';
 import '../../widget/staggered_entrance.dart';
 import '../../widget/user_avatar.dart';
@@ -29,14 +29,13 @@ class HomeScreen extends ConsumerWidget {
     ]);
 
     return Scaffold(
-      appBar: AppBar(
-        // The hamburger icon appears automatically because a drawer is set.
+      appBar: AppBar(   
         title: const Text('Home'),
         backgroundColor: theme.colorScheme.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
-      drawer: const AppDrawer(),
+     
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: refresh,

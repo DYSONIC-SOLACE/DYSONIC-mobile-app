@@ -1,0 +1,51 @@
+import 'package:go_router/go_router.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../../router/app_routes.dart';
+import '../../theme/app_brand.dart';
+import 'setting_item.dart';
+import 'widgets/session_sheet.dart';
+import 'widgets/preferences_sheet.dart';
+import 'widgets/theme_mode_sheet.dart';
+
+final settingsGroups = <SettingsGroup>[
+  SettingsGroup(
+    title: 'System Settings',
+    items: [
+      SettingsItem(
+        label: 'Password & Security',
+        icon: LucideIcons.lock,
+        onTap: (context, _) => context.push(AppRoutes.changePassword),
+      ),
+      const SettingsItem(label: 'Connection and Data', icon: LucideIcons.wifi),
+      SettingsItem(
+        label: 'Preference',
+        icon: LucideIcons.slidersHorizontal,
+        onTap: (context, _) => showPreferencesSheet(context),
+      ),
+      const SettingsItem(label: 'Session', icon: LucideIcons.laptop),
+      SettingsItem(
+        label: 'Account Profile',
+        icon: LucideIcons.user,
+        onTap: (context, _) => context.go(AppRoutes.account),
+      ),
+      SettingsItem(
+        label: 'Dark Mode',
+        icon: LucideIcons.toggleRight,
+        value: (settings) => settings.themeMode.label,
+        onTap: (context, _) => showThemeModeSheet(context),
+      ),
+       SettingsItem(
+        label: 'Session',
+        icon: LucideIcons.laptop,
+        onTap: (context, _) => showSessionSheet(context),
+      ),
+    ],
+  ),
+  SettingsGroup(
+    items: [
+      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
+      SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
+    ],
+  ),
+];
