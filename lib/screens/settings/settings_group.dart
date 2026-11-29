@@ -35,7 +35,7 @@ final settingsGroups = <SettingsGroup>[
         value: (settings) => settings.themeMode.label,
         onTap: (context, _) => showThemeModeSheet(context),
       ),
-       SettingsItem(
+      SettingsItem(
         label: 'Session',
         icon: LucideIcons.laptop,
         onTap: (context, _) => showSessionSheet(context),
@@ -46,6 +46,22 @@ final settingsGroups = <SettingsGroup>[
     items: [
       const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
       SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
+    ],
+  ),
+  SettingsGroup(
+    items: [
+      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
+      SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
+      SettingsItem(
+        label: 'Terms and Conditions',
+        icon: LucideIcons.fileText,
+        onTap: (context, _) => context.push(AppRoutes.terms),
+      ),
+      SettingsItem(
+        label: 'Privacy Policy',
+        icon: LucideIcons.shieldCheck,
+        onTap: (context, _) => context.push(AppRoutes.privacy),
+      ),
     ],
   ),
 ];

@@ -40,7 +40,7 @@ class MockAuthRepository implements AuthRepository {
     await _latency();
     return const Success(null);
   }
-  
+
   @override
   Future<Result<void>> resetPassword({
     required String token,
@@ -49,6 +49,7 @@ class MockAuthRepository implements AuthRepository {
     await _latency();
     return const Success(null);
   }
+
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) async {
     await _latency();
@@ -75,7 +76,7 @@ class MockAuthRepository implements AuthRepository {
     }
     return const Success(null);
   }
-  
+
   @override
   Future<Result<void>> signOut() async {
     await _latency();

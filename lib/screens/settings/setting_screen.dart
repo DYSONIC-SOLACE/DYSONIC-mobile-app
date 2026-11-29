@@ -38,7 +38,6 @@ class SettingsScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-       
           title: Text('Settings', style: theme.textTheme.h3),
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
@@ -53,7 +52,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
-    
+
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),

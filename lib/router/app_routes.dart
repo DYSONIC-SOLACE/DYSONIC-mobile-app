@@ -8,6 +8,15 @@ abstract final class AppRoutes {
   static const changePassword = '/account/password';
   static const welcome = '/welcome';
   static const resetPassword = '/reset-password';
-  static const dashboard = '/dashboard';
-  static const authPages = {welcome, login, signUp, forgotPassword, resetPassword};
+  static const status = '/status';
+  static const terms = '/terms';
+  static const privacy = '/privacy';
+  static const legalPages = {terms, privacy};
+  static const authPages = {
+    welcome,
+    login,
+    signUp,
+    forgotPassword,
+    resetPassword,
+  };
 }

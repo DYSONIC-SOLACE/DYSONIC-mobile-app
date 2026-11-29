@@ -8,11 +8,15 @@ abstract final class AppBrand {
   static const Color yellow = Color(0xFFEBD036);
   static const Color ink = Color(0xFF1A1A1A);
 
-
   /// Darker golds for use on white, where plain yellow has no contrast.
   static const Color goldBorder = Color(0xFFCDB52A);
   static const Color goldRing = Color(0xFFA68F00);
   static const Color goldText = Color(0xFF7A6A00);
-      /// Soft tint at the top of gradient screens (e.g. Settings).
+
+  /// Soft tint at the top of gradient screens (e.g. Settings).
   static const Color mist = Color(0xFFDDE3FA);
+
+  /// Water level bars and readouts.
+  static const Color waterDeep = Color(0xFF1B8A9A);
+  static const Color waterLight = Color(0xFF8ED8E4);
 }

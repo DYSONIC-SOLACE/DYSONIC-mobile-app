@@ -25,6 +25,6 @@ class NavDestination {
 /// To add a tab: add an entry here and a matching branch there.
 const navDestinations = <NavDestination>[
   NavDestination(label: 'Home'),
-  NavDestination(label: 'Dashboard'),
+  NavDestination(label: 'Status', icon: LucideIcons.activity), // was 'Dashboard'
   NavDestination(label: 'Settings', icon: LucideIcons.settings),
 ];

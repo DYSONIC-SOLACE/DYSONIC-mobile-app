@@ -34,7 +34,9 @@ class PreferencesSheet extends ConsumerWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(AppPalette.colorBlindSafe.label),
-              subtitle: const Text('Uses colors that are easier to tell apart.'),
+              subtitle: const Text(
+                'Uses colors that are easier to tell apart.',
+              ),
               value: settings.palette == AppPalette.colorBlindSafe,
               onChanged: (enabled) => notifier.setPalette(
                 enabled ? AppPalette.colorBlindSafe : AppPalette.standard,

@@ -38,7 +38,8 @@ class SettingsGroupSection extends ConsumerWidget {
           child: Column(
             children: [
               for (final (index, item) in items.indexed) ...[
-                if (index > 0) Divider(height: 1, color: theme.colorScheme.border),
+                if (index > 0)
+                  Divider(height: 1, color: theme.colorScheme.border),
                 _SettingsTile(
                   item: item,
                   value: item.value?.call(settings),
@@ -56,11 +57,7 @@ class SettingsGroupSection extends ConsumerWidget {
 }
 
 class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.item,
-    required this.onTap,
-    this.value,
-  });
+  const _SettingsTile({required this.item, required this.onTap, this.value});
 
   final SettingsItem item;
   final String? value;
