@@ -60,7 +60,6 @@ class ApiAccountRepository implements AccountRepository {
         );
       });
 
-
   @override
   Future<Result<void>> changePassword({
     required String currentPassword,

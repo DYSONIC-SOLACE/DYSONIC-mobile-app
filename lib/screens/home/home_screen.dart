@@ -29,13 +29,13 @@ class HomeScreen extends ConsumerWidget {
     ]);
 
     return Scaffold(
-      appBar: AppBar(   
+      appBar: AppBar(
         title: const Text('Home'),
         backgroundColor: theme.colorScheme.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
-     
+
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: refresh,

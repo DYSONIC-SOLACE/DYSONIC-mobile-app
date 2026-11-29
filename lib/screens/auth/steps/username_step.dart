@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../theme/app_brand.dart';
 import '../../../core/app_links.dart';
 import '../../../core/util/validators.dart';
+import 'package:go_router/go_router.dart';
+import '../../../router/app_routes.dart';
 import '../../../widget/app_text_field.dart';
 import '../controllers/sign_up_controller.dart';
 import '../controllers/sign_up_flow_controller.dart';
@@ -31,9 +33,9 @@ class _UsernameStepState extends ConsumerState<UsernameStep> {
   void initState() {
     super.initState();
     _termsTap = TapGestureRecognizer()
-      ..onTap = () => launchUrl(AppLinks.terms);
+      ..onTap = () => context.push(AppRoutes.terms);
     _privacyTap = TapGestureRecognizer()
-      ..onTap = () => launchUrl(AppLinks.privacy);
+      ..onTap = () => context.push(AppRoutes.privacy);
   }
 
   @override
@@ -109,7 +111,7 @@ class _UsernameStepState extends ConsumerState<UsernameStep> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                Padding(
+              Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: ShadCheckbox(
                   value: _accepted,
