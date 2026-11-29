@@ -49,6 +49,15 @@ class MockAccountRepository implements AccountRepository {
   }
 
   @override
+  Future<Result<void>> revokeOtherSessions({required String password}) async {
+    await _latency();
+    if (password == 'wrongpass') {
+      return const Err(ValidationFailure('Invalid password'));
+    }
+    return const Success(null);
+  }
+
+  @override
   Future<Result<void>> changePassword({
     required String currentPassword,
     required String newPassword,

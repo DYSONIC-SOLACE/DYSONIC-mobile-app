@@ -39,6 +39,7 @@ class ApiAuthRepository implements AuthRepository {
     }
   }
 
+
   /// Shared by email and Google sign-in: both return {user, token?} and the
   /// bearer plugin also sends the token in the `set-auth-token` header.
   Future<Result<AuthSession>> _signIn(

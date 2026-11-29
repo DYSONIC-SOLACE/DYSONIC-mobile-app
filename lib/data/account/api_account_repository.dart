@@ -51,6 +51,15 @@ class ApiAccountRepository implements AccountRepository {
     if (image is! String) throw const ServerFailure();
     return image;
   });
+  @override
+  Future<Result<void>> revokeOtherSessions({required String password}) =>
+      guardApi(() async {
+        await _dio.post<void>(
+          '$_base/sessions/revoke-others',
+          data: {'password': password},
+        );
+      });
+
 
   @override
   Future<Result<void>> changePassword({
