@@ -10,10 +10,11 @@ abstract interface class AuthRepository {
   /// The backend requires email verification, so no session is returned.
   /// Success means "verification email sent".
   Future<Result<void>> signUpWithEmail({
-    required String name,
+    required String firstName,
+    required String lastName,
+    required String username,
     required String email,
     required String password,
-    String? username,
   });
 
   Future<Result<void>> resetPassword({

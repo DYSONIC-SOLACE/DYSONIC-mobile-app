@@ -68,15 +68,17 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signUpWithEmail({
-    required String name,
+    required String firstName,
+    required String lastName,
+    required String username,
     required String email,
     required String password,
-    String? username,
-  }) => _post('/api/auth/sign-up/email', {
-    'name': name,
+  }) => _post('/api/signup/email', {
+    'firstName': firstName,
+    'lastName': lastName,
+    'username': username,
     'email': email,
     'password': password,
-    if (username != null) 'username': username,
   });
 
   @override

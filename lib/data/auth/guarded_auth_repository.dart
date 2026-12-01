@@ -44,15 +44,17 @@ class GuardedAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signUpWithEmail({
-    required String name,
+    required String firstName,
+    required String lastName,
+    required String username,
     required String email,
     required String password,
-    String? username,
   }) => _inner.signUpWithEmail(
-    name: name,
+    firstName: firstName,
+    lastName: lastName,
+    username: username,
     email: email,
     password: password,
-    username: username,
   );
 
   @override

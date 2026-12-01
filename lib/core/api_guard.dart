@@ -37,6 +37,7 @@ Failure mapDioError(DioException e) {
           ? const RateLimitFailure()
           : RateLimitFailure(message);
     case 400:
+    case 409:
     case 422:
       return ValidationFailure(message ?? 'Invalid request.');
     default:

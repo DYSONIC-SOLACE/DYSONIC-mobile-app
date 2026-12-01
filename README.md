@@ -116,6 +116,7 @@ lib/
 ### Formatting of Files for clean code.
 
 Run this command to clean your code and you won't be confused at reading them
+local testing only dont try on deployed
 
 ```bash
 dart format .
@@ -123,4 +124,11 @@ dart format .
 
 ```bash
  flutter run -d chrome --web-port 3002
+```
+
+```
+adb pair port e.g. 192.168.1.3:32343
+and it will access on port and give it 
+
+then adb connect sameip different numbers
 ```

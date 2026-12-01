@@ -5,18 +5,20 @@ import 'auth_form_controller.dart';
 
 class SignUpController extends AuthFormController with GoogleSsoMixin {
   Future<bool> signUp({
-    required String name,
+    required String firstName,
+    required String lastName,
+    required String username,
     required String email,
     required String password,
-    String? username,
   }) => runAction<void>(
     () => ref
         .read(authRepositoryProvider)
         .signUpWithEmail(
-          name: name,
+          firstName: firstName,
+          lastName: lastName,
+          username: username,
           email: email,
           password: password,
-          username: username,
         ),
   );
 
