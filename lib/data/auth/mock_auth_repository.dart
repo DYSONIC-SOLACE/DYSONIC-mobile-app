@@ -32,10 +32,11 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<Result<void>> signUpWithEmail({
-    required String name,
+    required String firstName,
+    required String lastName,
+    required String username,
     required String email,
     required String password,
-    String? username,
   }) async {
     await _latency();
     return const Success(null);

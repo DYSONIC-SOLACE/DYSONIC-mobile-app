@@ -2,10 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../theme/app_brand.dart';
-import '../../../core/app_links.dart';
 import '../../../core/util/validators.dart';
 import 'package:go_router/go_router.dart';
 import '../../../router/app_routes.dart';
@@ -60,10 +58,11 @@ class _UsernameStepState extends ConsumerState<UsernameStep> {
     final ok = await ref
         .read(signUpControllerProvider.notifier)
         .signUp(
-          name: draft.fullName,
+          firstName: draft.firstName,
+          lastName: draft.lastName,
+          username: draft.username,
           email: draft.email,
           password: draft.password,
-          username: draft.username,
         );
     if (ok && mounted) flow.markSubmitted();
   }
