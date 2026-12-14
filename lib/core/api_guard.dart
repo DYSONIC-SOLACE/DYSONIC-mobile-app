@@ -39,7 +39,16 @@ Failure mapDioError(DioException e) {
     case 400:
     case 409:
     case 422:
-      return ValidationFailure(message ?? 'Invalid request.');
+      return switch (code) {
+        'OTP_EXPIRED' =>
+          message == null
+              ? const OtpExpiredFailure()
+              : OtpExpiredFailure(message),
+        'INVALID_OTP' => ValidationFailure(
+          message ?? 'Incorrect code. Try again.',
+        ),
+        _ => ValidationFailure(message ?? 'Invalid request.'),
+      };
     default:
       return const ServerFailure();
   }

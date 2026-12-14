@@ -11,7 +11,6 @@ abstract interface class AccountRepository {
 
   /// Returns the new image URL.
   Future<Result<String>> updateAvatar(String avatarId);
-  Future<Result<void>> revokeOtherSessions({required String password});
 
   /// The backend revokes other sessions and returns a fresh token for this
   /// one; implementations must persist it.

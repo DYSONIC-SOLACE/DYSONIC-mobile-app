@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import 'otp_challenge.dart';
+import 'password_reset_grant.dart';
 import '../../core/api_guard.dart';
 import '../../core/failure.dart';
 import '../../core/token_storage.dart';
@@ -11,6 +13,8 @@ import 'auth_user.dart';
 class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository(this._dio, this._tokenStorage, this._google);
 
+  static const _requestOtpPath = '/api/auth/password-reset/request-otp';
+  static const _verifyOtpPath = '/api/auth/password-reset/verify-otp';
   final Dio _dio;
   final TokenStorage _tokenStorage;
   final GoogleAuthService _google;
@@ -82,6 +86,31 @@ class ApiAuthRepository implements AuthRepository {
   });
 
   @override
+  Future<Result<OtpChallenge>> requestPasswordResetOtp({
+    required String email,
+  }) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      _requestOtpPath,
+      data: {'email': email},
+    );
+    return OtpChallenge.fromJson(res.data);
+  });
+
+  @override
+  Future<Result<PasswordResetGrant>> verifyPasswordResetOtp({
+    required String email,
+    required String otp,
+  }) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      _verifyOtpPath,
+      data: {'email': email, 'otp': otp},
+    );
+    final token = res.data?['token'];
+    if (token is! String || token.isEmpty) throw const ServerFailure();
+    return PasswordResetGrant(token);
+  });
+
+  @override
   Future<Result<void>> resetPassword({
     required String token,
     required String newPassword,
@@ -93,10 +122,6 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) =>
       _post('/api/auth/send-verification-email', {'email': email});
-
-  @override
-  Future<Result<void>> sendPasswordReset({required String email}) =>
-      _post('/api/auth/request-password-reset', {'email': email});
 
   @override
   Future<Result<void>> signOut() async {

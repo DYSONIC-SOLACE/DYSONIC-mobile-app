@@ -4,10 +4,10 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../core/app_assets.dart';
 import '../theme/app_brand.dart';
-import '../theme/app_typography.dart';
 
-/// Wordmark shown above the auth screens. Follows the theme's foreground
-/// color, so it stays readable in both light and dark mode.
+/// Full wordmark shown above the auth screens. Uses the dark-lettered version
+/// in light mode and the light-lettered one in dark mode. The artwork keeps
+/// its own colors, so there is no tint.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.height = 28});
 
@@ -16,16 +16,15 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = ShadTheme.of(context).colorScheme;
+    final isDark = ShadTheme.of(context).brightness == Brightness.dark;
 
     return Semantics(
       label: AppBrand.name,
       image: true,
       excludeSemantics: true,
       child: SvgPicture.asset(
-        AppAssets.logoWordmark,
+        isDark ? AppAssets.logoWordmarkOnDark : AppAssets.logoWordmarkOnLight,
         height: height,
-        colorFilter: ColorFilter.mode(colors.foreground, BlendMode.srcIn),
       ),
     );
   }

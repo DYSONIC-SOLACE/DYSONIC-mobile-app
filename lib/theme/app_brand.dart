@@ -19,4 +19,11 @@ abstract final class AppBrand {
   /// Water level bars and readouts.
   static const Color waterDeep = Color(0xFF1B8A9A);
   static const Color waterLight = Color(0xFF8ED8E4);
+
+  /// Energy gauge fill and ring.
+  static const Color energyStart = Color(0xFFFFD83D);
+  static const Color energyEnd = Color(0xFFF59E0B);
+
+  /// Red that stays readable on [yellow] in both light and dark mode.
+  static const Color alertOnYellow = Color(0xFFB42318);
 }

@@ -2,8 +2,15 @@ import '../../core/failure.dart';
 import '../../core/util/result.dart';
 import 'auth_repository.dart';
 import 'auth_user.dart';
+import 'otp_challenge.dart';
+import 'password_reset_grant.dart';
 
 class MockAuthRepository implements AuthRepository {
+  // Test codes for the forgot-password flow:
+  // 123456 = correct, 000000 = expired, anything else = wrong.
+  static const _validOtp = '123456';
+  static const _expiredOtp = '000000';
+
   Future<void> _latency() =>
       Future<void>.delayed(const Duration(milliseconds: 800));
 
@@ -64,18 +71,28 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> sendPasswordReset({required String email}) async {
+  Future<Result<OtpChallenge>> requestPasswordResetOtp({
+    required String email,
+  }) async {
     await _latency();
-    return const Success(null);
+    return Success(OtpChallenge.issuedNow());
   }
 
   @override
-  Future<Result<void>> revokeOtherSessions({required String password}) async {
+  Future<Result<PasswordResetGrant>> verifyPasswordResetOtp({
+    required String email,
+    required String otp,
+  }) async {
     await _latency();
-    if (password == 'wrongpass') {
-      return const Err(ValidationFailure('Invalid password'));
-    }
-    return const Success(null);
+    return switch (otp) {
+      _validOtp => const Success<PasswordResetGrant>(
+        PasswordResetGrant('mock-reset-token'),
+      ),
+      _expiredOtp => const Err<PasswordResetGrant>(OtpExpiredFailure()),
+      _ => const Err<PasswordResetGrant>(
+        ValidationFailure('Incorrect code. Try again.'),
+      ),
+    };
   }
 
   @override

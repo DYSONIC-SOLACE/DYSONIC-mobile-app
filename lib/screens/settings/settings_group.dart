@@ -4,9 +4,6 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_brand.dart';
 import 'setting_item.dart';
-import 'widgets/session_sheet.dart';
-import 'widgets/preferences_sheet.dart';
-import 'widgets/theme_mode_sheet.dart';
 
 final settingsGroups = <SettingsGroup>[
   SettingsGroup(
@@ -21,7 +18,7 @@ final settingsGroups = <SettingsGroup>[
       SettingsItem(
         label: 'Preference',
         icon: LucideIcons.slidersHorizontal,
-        onTap: (context, _) => showPreferencesSheet(context),
+        onTap: (context, _) => context.push(AppRoutes.preferences),
       ),
       const SettingsItem(label: 'Session', icon: LucideIcons.laptop),
       SettingsItem(
@@ -29,23 +26,28 @@ final settingsGroups = <SettingsGroup>[
         icon: LucideIcons.user,
         onTap: (context, _) => context.go(AppRoutes.account),
       ),
-      SettingsItem(
-        label: 'Dark Mode',
-        icon: LucideIcons.toggleRight,
-        value: (settings) => settings.themeMode.label,
-        onTap: (context, _) => showThemeModeSheet(context),
-      ),
-      SettingsItem(
-        label: 'Session',
-        icon: LucideIcons.laptop,
-        onTap: (context, _) => showSessionSheet(context),
-      ),
     ],
   ),
   SettingsGroup(
     items: [
       const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
       SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
+    ],
+  ),
+  SettingsGroup(
+    items: [
+      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
+      SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
+      SettingsItem(
+        label: 'Terms and Conditions',
+        icon: LucideIcons.fileText,
+        onTap: (context, _) => context.push(AppRoutes.terms),
+      ),
+      SettingsItem(
+        label: 'Privacy Policy',
+        icon: LucideIcons.shieldCheck,
+        onTap: (context, _) => context.push(AppRoutes.privacy),
+      ),
     ],
   ),
   SettingsGroup(

@@ -57,3 +57,9 @@ final class RecentSignInRequiredFailure extends Failure {
     super.message = 'Please sign in again to continue.',
   ]) : super(code: 'recent_sign_in_required');
 }
+
+final class OtpExpiredFailure extends Failure {
+  const OtpExpiredFailure([
+    super.message = 'This code has expired. Request a new one.',
+  ]) : super(code: 'otp_expired');
+}

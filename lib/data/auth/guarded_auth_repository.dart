@@ -3,6 +3,8 @@ import '../../core/util/result.dart';
 import 'auth_repository.dart';
 import 'auth_user.dart';
 import 'mobile_access_policy.dart';
+import 'otp_challenge.dart';
+import 'password_reset_grant.dart';
 
 class GuardedAuthRepository implements AuthRepository {
   const GuardedAuthRepository(this._inner);
@@ -62,8 +64,15 @@ class GuardedAuthRepository implements AuthRepository {
       _inner.resendVerificationEmail(email: email);
 
   @override
-  Future<Result<void>> sendPasswordReset({required String email}) =>
-      _inner.sendPasswordReset(email: email);
+  Future<Result<OtpChallenge>> requestPasswordResetOtp({
+    required String email,
+  }) => _inner.requestPasswordResetOtp(email: email);
+
+  @override
+  Future<Result<PasswordResetGrant>> verifyPasswordResetOtp({
+    required String email,
+    required String otp,
+  }) => _inner.verifyPasswordResetOtp(email: email, otp: otp);
 
   @override
   Future<Result<void>> signOut() => _inner.signOut();

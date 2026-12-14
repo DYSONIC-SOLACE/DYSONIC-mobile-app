@@ -5,7 +5,7 @@ import '../../../core/failure.dart';
 import '../../../widget/app_button.dart';
 import 'auth_error_alert.dart';
 
-/// Shared frame for every step: heading, description, content, Continue.
+/// Shared frame for every step: heading, description, content, action button.
 class SignUpStepLayout extends StatelessWidget {
   const SignUpStepLayout({
     super.key,
@@ -13,6 +13,7 @@ class SignUpStepLayout extends StatelessWidget {
     required this.description,
     required this.child,
     required this.onContinue,
+    this.actionLabel = 'Continue',
     this.isLoading = false,
     this.failure,
   });
@@ -20,7 +21,10 @@ class SignUpStepLayout extends StatelessWidget {
   final String title;
   final String description;
   final Widget child;
-  final VoidCallback onContinue;
+
+  /// Null disables the button.
+  final VoidCallback? onContinue;
+  final String actionLabel;
   final bool isLoading;
   final Failure? failure;
 
@@ -42,7 +46,7 @@ class SignUpStepLayout extends StatelessWidget {
         child,
         const SizedBox(height: 24),
         AppButton(
-          label: 'Continue',
+          label: actionLabel,
           isLoading: isLoading,
           onPressed: onContinue,
         ),

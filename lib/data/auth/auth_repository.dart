@@ -1,5 +1,7 @@
 import '../../core/util/result.dart';
 import 'auth_user.dart';
+import 'otp_challenge.dart';
+import 'password_reset_grant.dart';
 
 abstract interface class AuthRepository {
   Future<Result<AuthSession>> signInWithEmail({
@@ -21,11 +23,17 @@ abstract interface class AuthRepository {
     required String token,
     required String newPassword,
   });
+
+  Future<Result<OtpChallenge>> requestPasswordResetOtp({required String email});
+
+  Future<Result<PasswordResetGrant>> verifyPasswordResetOtp({
+    required String email,
+    required String otp,
+  });
+
   Future<Result<void>> resendVerificationEmail({required String email});
 
   Future<Result<AuthSession>> signInWithGoogle();
-
-  Future<Result<void>> sendPasswordReset({required String email});
 
   Future<Result<void>> signOut();
 }
