@@ -5,5 +5,6 @@ abstract final class AppMotion {
   static const Duration medium = Duration(milliseconds: 300);
   static const Duration stagger = Duration(milliseconds: 40);
 
+  static const Duration slow = Duration(milliseconds: 900);
   static const Curve emphasized = Curves.easeOutCubic;
 }

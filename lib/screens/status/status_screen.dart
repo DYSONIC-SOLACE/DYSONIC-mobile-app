@@ -11,6 +11,7 @@ import '../../widget/coming_soon.dart';
 import '../../widget/notification_bell_button.dart';
 import '../../widget/soft_gradient_background.dart';
 import '../../widget/staggered_entrance.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'status_presentation.dart';
 import 'widgets/level_blocks.dart';
 import 'widgets/status_card.dart';
@@ -67,12 +68,10 @@ class StatusScreen extends ConsumerWidget {
                   index: 1,
                   offset: entranceOffset,
                   child: Center(
-                    child: Image.asset(
+                    child: SvgPicture.asset(
                       AppAssets.statusIllustration,
                       height: 170,
                       fit: BoxFit.contain,
-                      // Keeps the layout intact if the asset is missing.
-                      errorBuilder: (_, _, _) => const SizedBox(height: 170),
                     ),
                   ),
                 ),

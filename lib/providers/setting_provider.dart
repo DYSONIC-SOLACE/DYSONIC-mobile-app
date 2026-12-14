@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_settings.dart';
+import '../core/notification_pref.dart';
 import '../data/settings/setting_storage.dart';
 import '../theme/app_palette.dart';
 
@@ -24,6 +25,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setPalette(AppPalette palette) =>
       _update(state.copyWith(palette: palette));
+
+  Future<void> setNotification(NotificationPref pref, {required bool enabled}) {
+    final next = {...state.notifications};
+    if (enabled) {
+      next.add(pref);
+    } else {
+      next.remove(pref);
+    }
+    return _update(state.copyWith(notifications: next));
+  }
 
   Future<void> _update(AppSettings next) async {
     state = next;
