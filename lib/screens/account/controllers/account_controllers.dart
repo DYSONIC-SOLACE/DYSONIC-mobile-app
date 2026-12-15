@@ -39,6 +39,13 @@ class ChangePasswordController extends AuthFormController {
   );
 }
 
+class DeleteAccountController extends AuthFormController {
+  /// Deletes the account. The caller signs out locally afterwards.
+  Future<bool> submit(String password) => runAction<void>(
+    () => ref.read(accountRepositoryProvider).deleteAccount(password: password),
+  );
+}
+
 final updateNameControllerProvider =
     NotifierProvider.autoDispose<UpdateNameController, AuthFormState>(
       UpdateNameController.new,
@@ -52,4 +59,9 @@ final avatarControllerProvider =
 final changePasswordControllerProvider =
     NotifierProvider.autoDispose<ChangePasswordController, AuthFormState>(
       ChangePasswordController.new,
+    );
+
+final deleteAccountControllerProvider =
+    NotifierProvider.autoDispose<DeleteAccountController, AuthFormState>(
+      DeleteAccountController.new,
     );

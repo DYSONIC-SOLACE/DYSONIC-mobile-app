@@ -45,9 +45,7 @@ class _SplashScreenState extends State<SplashScreen>
   bool _started = false;
 
   Animation<double> _phase(double begin, double end, Curve curve) =>
-      _controller.drive(
-        CurveTween(curve: Interval(begin, end, curve: curve)),
-      );
+      _controller.drive(CurveTween(curve: Interval(begin, end, curve: curve)));
 
   @override
   void didChangeDependencies() {
@@ -97,7 +95,10 @@ class _SplashScreenState extends State<SplashScreen>
                 child: AnimatedBuilder(
                   animation: _glowRise,
                   builder: (_, child) => Transform.translate(
-                    offset: Offset(0, (1 - _glowRise.value) * size.height * 0.15),
+                    offset: Offset(
+                      0,
+                      (1 - _glowRise.value) * size.height * 0.15,
+                    ),
                     child: child,
                   ),
                   child: DecoratedBox(

@@ -24,7 +24,7 @@ class NavDestination {
 /// The order here must match the branch order in app_router.dart.
 /// To add a tab: add an entry here and a matching branch there.
 const navDestinations = <NavDestination>[
-  NavDestination(label: 'Home'),
+  NavDestination(label: 'Home', icon: LucideIcons.house),
   NavDestination(
     label: 'Status',
     icon: LucideIcons.activity,

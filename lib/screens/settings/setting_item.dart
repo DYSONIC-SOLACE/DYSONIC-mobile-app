@@ -32,8 +32,11 @@ class SettingsItem {
 /// A rounded card of rows, with an optional heading above it.
 @immutable
 class SettingsGroup {
-  const SettingsGroup({this.title, required this.items});
+  const SettingsGroup({this.title, required this.items, this.isDanger = false});
 
   final String? title;
   final List<SettingsItem> items;
+
+  /// Draws the heading and every row in the destructive (red) color.
+  final bool isDanger;
 }

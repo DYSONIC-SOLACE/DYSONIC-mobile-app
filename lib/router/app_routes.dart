@@ -20,5 +20,6 @@ abstract final class AppRoutes {
     resetPassword,
   };
   static const preferences = '/preferences';
+  static const faqs = '/faqs';
   static const splash = '/splash';
 }

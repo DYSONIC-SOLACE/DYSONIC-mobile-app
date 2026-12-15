@@ -1,10 +1,7 @@
 /// Notification types the user can switch on or off.
 /// To add one: add a value here. The Preference screen picks it up.
 enum NotificationPref {
-  push('Push notifications', defaultEnabled: true),
-  drainingComplete('Draining complete'),
-  saltAndTemperatureAlerts('Salt and temperature alerts'),
-  activityUpdates('Activity updates', defaultEnabled: true);
+  push('Push notifications', defaultEnabled: true);
 
   const NotificationPref(this.label, {this.defaultEnabled = false});
 

@@ -16,8 +16,10 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
+    // Throw away the old result, then wait for the new one to load.
+    ref.invalidate(dashboardProvider);
     try {
-      await ref.refresh(dashboardProvider.future);
+      await ref.read(dashboardProvider.future);
     } on Object {
       // The error card already shows the failure.
     }
