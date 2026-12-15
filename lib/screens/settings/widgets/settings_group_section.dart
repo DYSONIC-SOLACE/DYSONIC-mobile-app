@@ -30,7 +30,12 @@ class SettingsGroupSection extends ConsumerWidget {
         if (group.title != null) ...[
           Padding(
             padding: const EdgeInsets.only(left: 4),
-            child: Text(group.title!, style: theme.textTheme.large),
+            child: Text(
+              group.title!,
+              style: theme.textTheme.large.copyWith(
+                color: group.isDanger ? theme.colorScheme.destructive : null,
+              ),
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -42,6 +47,7 @@ class SettingsGroupSection extends ConsumerWidget {
                   Divider(height: 1, color: theme.colorScheme.border),
                 _SettingsTile(
                   item: item,
+                  isDanger: group.isDanger,
                   value: item.value?.call(settings),
                   onTap: () => item.onTap != null
                       ? item.onTap!(context, ref)
@@ -57,16 +63,23 @@ class SettingsGroupSection extends ConsumerWidget {
 }
 
 class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({required this.item, required this.onTap, this.value});
+  const _SettingsTile({
+    required this.item,
+    required this.onTap,
+    this.value,
+    this.isDanger = false,
+  });
 
   final SettingsItem item;
   final String? value;
+  final bool isDanger;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = ShadTheme.of(context).colorScheme;
     final textTheme = ShadTheme.of(context).textTheme;
+    final accent = isDanger ? colors.destructive : colors.foreground;
 
     return ListTile(
       onTap: onTap,
@@ -77,11 +90,15 @@ class _SettingsTile extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: colors.border),
+          border: Border.all(
+            color: isDanger
+                ? colors.destructive.withValues(alpha: 0.4)
+                : colors.border,
+          ),
         ),
-        child: Icon(item.icon, size: 18, color: colors.foreground),
+        child: Icon(item.icon, size: 18, color: accent),
       ),
-      title: Text(item.label, style: textTheme.small),
+      title: Text(item.label, style: textTheme.small.copyWith(color: accent)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

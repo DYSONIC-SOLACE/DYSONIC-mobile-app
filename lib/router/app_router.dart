@@ -8,6 +8,7 @@ import '../screens/account/change_password_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
+import '../screens/faq/faq_screen.dart';
 import '../screens/status/status_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/settings/preference_screen.dart';
@@ -106,6 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.preferences,
         builder: (_, _) => const PreferencesScreen(),
       ),
+      GoRoute(path: AppRoutes.faqs, builder: (_, _) => const FaqScreen()),
 
       GoRoute(
         path: AppRoutes.account,

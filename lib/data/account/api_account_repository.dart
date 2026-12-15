@@ -16,6 +16,10 @@ class ApiAccountRepository implements AccountRepository {
 
   static const _base = '/api/account';
 
+  // POST rather than DELETE: some proxies drop the body of a DELETE request.
+  // TODO: confirm this route against the backend.
+  static const _deletePath = '$_base/delete';
+
   @override
   Future<Result<AuthUser>> fetchMe() => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>('$_base/me');
@@ -64,6 +68,14 @@ class ApiAccountRepository implements AccountRepository {
     final token = res.data?['token'];
     if (token is String) await _tokenStorage.save(accessToken: token);
   });
+
+  @override
+  Future<Result<void>> deleteAccount({required String password}) =>
+      guardApi(() async {
+        await _dio.post<void>(_deletePath, data: {'password': password});
+        // The token belongs to a deleted account now.
+        await _tokenStorage.clear();
+      });
 
   AuthUser _parseUser(Map<String, dynamic>? json) {
     final user = json == null ? null : AuthUser.tryFromJson(json);

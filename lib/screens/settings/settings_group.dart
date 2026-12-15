@@ -3,8 +3,11 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../router/app_routes.dart';
 import '../../theme/app_brand.dart';
+import '../account/widgets/delete_account_flow.dart';
 import 'setting_item.dart';
 
+/// Everything shown on the Settings screen, in order.
+/// An item without `onTap` shows the "Coming soon" toast.
 final settingsGroups = <SettingsGroup>[
   SettingsGroup(
     title: 'System Settings',
@@ -20,23 +23,20 @@ final settingsGroups = <SettingsGroup>[
         icon: LucideIcons.slidersHorizontal,
         onTap: (context, _) => context.push(AppRoutes.preferences),
       ),
-      const SettingsItem(label: 'Session', icon: LucideIcons.laptop),
       SettingsItem(
         label: 'Account Profile',
         icon: LucideIcons.user,
-        onTap: (context, _) => context.go(AppRoutes.account),
+        onTap: (context, _) => context.push(AppRoutes.account),
       ),
     ],
   ),
   SettingsGroup(
     items: [
-      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
-      SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
-    ],
-  ),
-  SettingsGroup(
-    items: [
-      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
+      SettingsItem(
+        label: 'FAQs',
+        icon: LucideIcons.lifeBuoy,
+        onTap: (context, _) => context.push(AppRoutes.faqs),
+      ),
       SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
       SettingsItem(
         label: 'Terms and Conditions',
@@ -51,18 +51,13 @@ final settingsGroups = <SettingsGroup>[
     ],
   ),
   SettingsGroup(
+    title: 'Danger Zone',
+    isDanger: true,
     items: [
-      const SettingsItem(label: 'FAQs', icon: LucideIcons.lifeBuoy),
-      SettingsItem(label: 'About ${AppBrand.name}', icon: LucideIcons.info),
       SettingsItem(
-        label: 'Terms and Conditions',
-        icon: LucideIcons.fileText,
-        onTap: (context, _) => context.push(AppRoutes.terms),
-      ),
-      SettingsItem(
-        label: 'Privacy Policy',
-        icon: LucideIcons.shieldCheck,
-        onTap: (context, _) => context.push(AppRoutes.privacy),
+        label: 'Delete account',
+        icon: LucideIcons.trash2,
+        onTap: (context, _) => startDeleteAccountFlow(context),
       ),
     ],
   ),

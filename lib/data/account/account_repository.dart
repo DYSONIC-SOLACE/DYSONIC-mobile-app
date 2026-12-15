@@ -18,4 +18,8 @@ abstract interface class AccountRepository {
     required String currentPassword,
     required String newPassword,
   });
+
+  /// Permanently deletes the account after the backend re-checks [password].
+  /// Implementations must also clear the stored session token.
+  Future<Result<void>> deleteAccount({required String password});
 }
