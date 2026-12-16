@@ -16,12 +16,6 @@ extension TankConditionPresentation on TankCondition {
   };
 }
 
-extension CleanWaterStatePresentation on CleanWaterState {
-  StatusTone get tone => switch (this) {
-    CleanWaterState.idle => StatusTone.neutral,
-    CleanWaterState.collecting => StatusTone.good,
-  };
-}
 
 extension DryingPhasePresentation on DryingPhase {
   StatusTone get tone => switch (this) {

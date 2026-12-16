@@ -46,6 +46,17 @@ class DeleteAccountController extends AuthFormController {
   );
 }
 
+class VerifyPasswordController extends AuthFormController {
+  Future<bool> submit(String password) => runAction<void>(
+    () => ref.read(accountRepositoryProvider).verifyPassword(password),
+  );
+}
+
+final verifyPasswordControllerProvider =
+    NotifierProvider.autoDispose<VerifyPasswordController, AuthFormState>(
+      VerifyPasswordController.new,
+    );
+
 final updateNameControllerProvider =
     NotifierProvider.autoDispose<UpdateNameController, AuthFormState>(
       UpdateNameController.new,

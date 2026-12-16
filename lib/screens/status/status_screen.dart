@@ -168,11 +168,6 @@ class _HeatingTankCard extends StatelessWidget {
           dividerAbove: true,
           rows: [
             StatusRowData(
-              label: 'Clean Water',
-              value: tank.cleanWater.label,
-              tone: tank.cleanWater.tone,
-            ),
-            StatusRowData(
               label: 'Drain Valve',
               value: tank.drainValve.label,
               tone: tank.drainValve.tone,

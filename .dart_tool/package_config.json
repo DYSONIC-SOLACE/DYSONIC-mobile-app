@@ -476,6 +476,12 @@
       "languageVersion": "3.2"
     },
     {
+      "name": "mobile_scanner",
+      "rootUri": "file:///C:/Users/Rahiem%20Lebh/AppData/Local/Pub/Cache/hosted/pub.dev/mobile_scanner-7.5.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.7"
+    },
+    {
       "name": "objective_c",
       "rootUri": "file:///C:/Users/Rahiem%20Lebh/AppData/Local/Pub/Cache/hosted/pub.dev/objective_c-9.6.0",
       "packageUri": "lib/",

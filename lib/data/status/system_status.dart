@@ -25,14 +25,6 @@ enum CleanWaterState {
   final String label;
 }
 
-enum DryingPhase {
-  idle('Idle'),
-  drying('Drying'),
-  done('Done');
-
-  const DryingPhase(this.label);
-  final String label;
-}
 
 @immutable
 class TankLevel {
@@ -47,7 +39,14 @@ class TankLevel {
 
   int get percent => (fraction * 100).round();
 }
+enum DryingPhase {
+  idle('Idle'),
+  drying('Drying'),
+  done('Done');
 
+  const DryingPhase(this.label);
+  final String label;
+}
 @immutable
 class SourceWaterTank {
   const SourceWaterTank({required this.water, required this.refillValve});
@@ -63,7 +62,6 @@ class HeatingTank {
     required this.water,
     required this.saltPpm,
     required this.saltDrainLimitPpm,
-    required this.cleanWater,
     required this.drainValve,
   });
 
@@ -71,7 +69,6 @@ class HeatingTank {
   final TankLevel water;
   final int saltPpm;
   final int saltDrainLimitPpm;
-  final CleanWaterState cleanWater;
   final ValveState drainValve;
 
   double get saltFraction => saltDrainLimitPpm <= 0
