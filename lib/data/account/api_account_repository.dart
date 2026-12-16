@@ -26,6 +26,13 @@ class ApiAccountRepository implements AccountRepository {
     return _parseUser(res.data);
   });
 
+ @override
+  Future<Result<void>> verifyPassword(String password) => guardApi(() async {
+    await _dio.post<void>(
+      '$_base/password/verify',
+      data: {'password': password},
+    );
+  });
   @override
   Future<Result<AuthUser>> updateName(String name) => guardApi(() async {
     final res = await _dio.patch<Map<String, dynamic>>(

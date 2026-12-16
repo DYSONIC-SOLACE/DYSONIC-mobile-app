@@ -60,6 +60,15 @@ class MockAccountRepository implements AccountRepository {
     return const Success(null);
   }
 
+     @override
+  Future<Result<void>> verifyPassword(String password) async {
+    await _latency();
+    if (password == 'wrongpass') {
+      return const Err(ValidationFailure('Incorrect password.'));
+    }
+    return const Success(null);
+  }
+
   // Test: the password "wrongpass" fails, anything else deletes the account.
   @override
   Future<Result<void>> deleteAccount({required String password}) async {

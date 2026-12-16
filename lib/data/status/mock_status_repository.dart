@@ -19,7 +19,7 @@ class MockStatusRepository implements StatusRepository {
           water: TankLevel(liters: 560, capacityLiters: 1000),
           saltPpm: 24573,
           saltDrainLimitPpm: 24000,
-          cleanWater: CleanWaterState.collecting,
+        
           drainValve: ValveState.closed,
         ),
         dryingTray: SaltDryingTray(

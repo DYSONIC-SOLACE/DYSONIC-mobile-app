@@ -9,14 +9,9 @@ import 'setting_item.dart';
 /// Everything shown on the Settings screen, in order.
 /// An item without `onTap` shows the "Coming soon" toast.
 final settingsGroups = <SettingsGroup>[
-  SettingsGroup(
+    SettingsGroup(
     title: 'System Settings',
     items: [
-      SettingsItem(
-        label: 'Password & Security',
-        icon: LucideIcons.lock,
-        onTap: (context, _) => context.push(AppRoutes.changePassword),
-      ),
       const SettingsItem(label: 'Connection and Data', icon: LucideIcons.wifi),
       SettingsItem(
         label: 'Preference',
@@ -27,6 +22,11 @@ final settingsGroups = <SettingsGroup>[
         label: 'Account Profile',
         icon: LucideIcons.user,
         onTap: (context, _) => context.push(AppRoutes.account),
+      ),
+      SettingsItem(
+        label: 'Password & Security',
+        icon: LucideIcons.lock,
+        onTap: (context, _) => context.push(AppRoutes.security),
       ),
     ],
   ),

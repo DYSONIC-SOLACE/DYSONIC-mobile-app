@@ -22,4 +22,9 @@ abstract final class AppRoutes {
   static const preferences = '/preferences';
   static const faqs = '/faqs';
   static const splash = '/splash';
+  static const contactSupport = '/contact-support';
+  static const security = '/security';
+  static const notifications = '/notifications';
+  static const scan = '/scan';
+  static const scanCamera = '/scan/camera';
 }
