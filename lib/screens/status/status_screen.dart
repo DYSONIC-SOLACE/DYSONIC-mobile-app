@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/app_assets.dart';
 import '../../core/util/formatters.dart';
 import '../../data/status/system_status.dart';
 import '../../providers/status_providers.dart';
+import '../../widget/app_tab_header.dart';
 import '../../widget/async_value_view.dart';
-import '../../widget/coming_soon.dart';
-import '../../widget/notification_bell_button.dart';
 import '../../widget/soft_gradient_background.dart';
 import '../../widget/staggered_entrance.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'status_presentation.dart';
 import 'widgets/level_blocks.dart';
 import 'widgets/status_card.dart';
 import 'widgets/status_row_list.dart';
+import 'widgets/system_diagram.dart';
 
 class StatusScreen extends ConsumerWidget {
   const StatusScreen({super.key});
@@ -30,62 +27,54 @@ class StatusScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ShadTheme.of(context);
-    const entranceOffset = Offset(0, 16);
-
     return SoftGradientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: () => _refresh(ref),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              children: [
-                StaggeredEntrance(
-                  index: 0,
-                  offset: entranceOffset,
-                  child: Row(
+          child: Column(
+            children: [
+              const AppTabHeader(title: 'Status'),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => _refresh(ref),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Status',
-                          style: theme.textTheme.h2.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      NotificationBellButton(
-                        // TODO: drive from a notifications provider.
-                        onPressed: () => showComingSoon(context),
+                      AsyncValueView<SystemStatus>(
+                        value: ref.watch(systemStatusProvider),
+                        onRetry: () => ref.invalidate(systemStatusProvider),
+                        data: (status) => _StatusBody(status: status),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                StaggeredEntrance(
-                  index: 1,
-                  offset: entranceOffset,
-                  child: Center(
-                    child: SvgPicture.asset(
-                      AppAssets.statusIllustration,
-                      height: 170,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AsyncValueView<SystemStatus>(
-                  value: ref.watch(systemStatusProvider),
-                  onRetry: () => ref.invalidate(systemStatusProvider),
-                  data: (status) => _StatusCards(status: status),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _StatusBody extends StatelessWidget {
+  const _StatusBody({required this.status});
+
+  final SystemStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        StaggeredEntrance(
+          index: 0,
+          offset: const Offset(0, 16),
+          child: SystemDiagram(status: status),
+        ),
+        const SizedBox(height: 24),
+        _StatusCards(status: status),
+      ],
     );
   }
 }
@@ -108,7 +97,7 @@ class _StatusCards extends StatelessWidget {
       children: [
         for (final (index, card) in cards.indexed)
           StaggeredEntrance(
-            index: index,
+            index: index + 1,
             offset: const Offset(0, 16),
             child: Padding(
               padding: const EdgeInsets.only(bottom: 20),
@@ -137,7 +126,7 @@ class _SourceTankCard extends StatelessWidget {
         StatusRowList(
           rows: [
             StatusRowData(
-              label: 'Refill valve',
+              label: 'Refilling Valve',
               value: tank.refillValve.label,
               tone: tank.refillValve.tone,
             ),
@@ -168,7 +157,7 @@ class _HeatingTankCard extends StatelessWidget {
           dividerAbove: true,
           rows: [
             StatusRowData(
-              label: 'Drain Valve',
+              label: 'Draining Valve',
               value: tank.drainValve.label,
               tone: tank.drainValve.tone,
             ),
@@ -204,10 +193,6 @@ class _DryingTrayCard extends StatelessWidget {
             StatusRowData(
               label: 'Incoming salt level',
               value: Formatters.ppm(tray.incomingSaltPpm),
-            ),
-            StatusRowData(
-              label: 'Drying elapsed',
-              value: Formatters.duration(tray.dryingElapsed),
             ),
           ],
         ),

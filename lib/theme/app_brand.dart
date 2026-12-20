@@ -26,4 +26,7 @@ abstract final class AppBrand {
 
   /// Red that stays readable on [yellow] in both light and dark mode.
   static const Color alertOnYellow = Color(0xFFB42318);
+    /// Salty water and dried salt in the Status diagram.
+  static const Color saltLight = Color(0xFFF3E3A1);
+  static const Color saltDeep = Color(0xFFD9A93C);
 }

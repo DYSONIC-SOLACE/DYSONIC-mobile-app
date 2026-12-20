@@ -6,13 +6,15 @@ import '../../theme/app_brand.dart';
 import '../account/widgets/delete_account_flow.dart';
 import 'setting_item.dart';
 
-/// Everything shown on the Settings screen, in order.
-/// An item without `onTap` shows the "Coming soon" toast.
 final settingsGroups = <SettingsGroup>[
     SettingsGroup(
     title: 'System Settings',
     items: [
-      const SettingsItem(label: 'Connection and Data', icon: LucideIcons.wifi),
+      SettingsItem(
+        label: 'Connection and Data',
+        icon: LucideIcons.wifi,
+        onTap: (context, _) => context.push(AppRoutes.connection),
+      ),
       SettingsItem(
         label: 'Preference',
         icon: LucideIcons.slidersHorizontal,

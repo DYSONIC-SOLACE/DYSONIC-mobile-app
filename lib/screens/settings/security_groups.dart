@@ -1,7 +1,6 @@
-import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../router/app_routes.dart';
+import '../account/widgets/change_password_dialog.dart';
 import 'setting_item.dart';
 
 /// Everything shown on the Password & Security screen, in order.
@@ -13,7 +12,7 @@ final securityGroups = <SettingsGroup>[
       SettingsItem(
         label: 'Change Password',
         icon: LucideIcons.lock,
-        onTap: (context, _) => context.push(AppRoutes.changePassword),
+        onTap: (context, _) => showChangePasswordDialog(context),
       ),
     ],
   ),
