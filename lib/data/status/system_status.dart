@@ -99,9 +99,11 @@ class SystemStatus {
     required this.sourceTank,
     required this.heatingTank,
     required this.dryingTray,
+    this.cleanWater = CleanWaterState.idle,
   });
 
   final SourceWaterTank sourceTank;
   final HeatingTank heatingTank;
   final SaltDryingTray dryingTray;
+  final CleanWaterState cleanWater;
 }

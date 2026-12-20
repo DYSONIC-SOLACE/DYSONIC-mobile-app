@@ -7,7 +7,6 @@ import '../screens/scan/scan_qr_screen.dart';
 import '../screens/scan/scan_intro_screen.dart';
 import '../screens/support/contact_support_screen.dart';
 import '../screens/account/account_screen.dart';
-import '../screens/account/change_password_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
@@ -16,8 +15,9 @@ import '../screens/status/status_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/settings/preference_screen.dart';
 import '../screens/settings/setting_screen.dart';
-import '../screens/notifications/notifications_screen.dart';
+
 import '../screens/splash/splash_screen.dart';
+import '../screens/settings/connection_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
 import '../widget/app_shell.dart';
 import '../data/legal/privacy_content.dart';
@@ -85,10 +85,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SecurityScreen(),
       ),
       GoRoute(
-        path: AppRoutes.notifications,
-        builder: (_, _) => const NotificationsScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.scan,
         builder: (_, _) => const ScanIntroScreen(),
         routes: [
@@ -131,15 +127,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ContactSupportScreen(),
       ),
       GoRoute(
+        path: AppRoutes.connection,
+        builder: (_, _) => const ConnectionScreen(),
+      ),
+       GoRoute(
         path: AppRoutes.account,
         builder: (_, _) => const AccountScreen(),
-        routes: [
-          // Resolves to AppRoutes.changePassword ('/account/password').
-          GoRoute(
-            path: 'password',
-            builder: (_, _) => const ChangePasswordScreen(),
-          ),
-        ],
       ),
     ],
   );

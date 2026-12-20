@@ -5,7 +5,6 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const account = '/account';
   static const settings = '/settings';
-  static const changePassword = '/account/password';
   static const welcome = '/welcome';
   static const resetPassword = '/reset-password';
   static const status = '/status';
@@ -27,4 +26,5 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
   static const scan = '/scan';
   static const scanCamera = '/scan/camera';
+  static const connection = '/connection';
 }
