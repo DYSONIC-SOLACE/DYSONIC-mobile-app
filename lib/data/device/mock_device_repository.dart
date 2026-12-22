@@ -6,6 +6,12 @@ import 'device_repository.dart';
 class MockDeviceRepository implements DeviceRepository {
   String? _deviceId;
 
+  /// Debug only. Returns true if a device is now registered.
+  bool toggle() {
+    _deviceId = _deviceId == null ? 'MOCK-DEVICE' : null;
+    return _deviceId != null;
+  }
+
   @override
   Future<Result<DeviceInfo?>> fetchDeviceInfo() async {
     await Future<void>.delayed(const Duration(milliseconds: 400));

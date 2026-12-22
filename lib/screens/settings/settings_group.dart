@@ -1,13 +1,34 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../core/env.dart';
+import '../../data/device/mock_device_repository.dart';
+import '../../providers/device_providers.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_brand.dart';
 import '../account/widgets/delete_account_flow.dart';
 import 'setting_item.dart';
 
+void _toggleMockDevice(BuildContext context, WidgetRef ref) {
+  final repository = ref.read(deviceRepositoryProvider);
+  if (repository is! MockDeviceRepository) return;
+
+  final registered = repository.toggle();
+  ref.invalidate(deviceInfoProvider);
+  ShadToaster.of(context).show(
+    ShadToast(
+      description: Text(
+        registered ? 'Mock device registered' : 'Mock device removed',
+      ),
+    ),
+  );
+}
+
 final settingsGroups = <SettingsGroup>[
-    SettingsGroup(
+  SettingsGroup(
     title: 'System Settings',
     items: [
       SettingsItem(
@@ -31,6 +52,12 @@ final settingsGroups = <SettingsGroup>[
         icon: LucideIcons.lock,
         onTap: (context, _) => context.push(AppRoutes.security),
       ),
+      if (kDebugMode && Env.useMock)
+        const SettingsItem(
+          label: 'Toggle mock device (debug)',
+          icon: LucideIcons.bug,
+          onTap: _toggleMockDevice,
+        ),
     ],
   ),
   SettingsGroup(

@@ -24,6 +24,7 @@ class ScanIntroScreen extends StatelessWidget {
     const offset = Offset(0, 16);
 
     return ScanScaffold(
+      onBack: () => context.go(AppRoutes.home),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
