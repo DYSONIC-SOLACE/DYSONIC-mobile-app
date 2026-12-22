@@ -7,13 +7,17 @@ import '../../../widget/app_button.dart';
 import '../../../widget/app_password_field.dart';
 import '../../auth/widgets/auth_error_alert.dart';
 import '../controllers/account_controllers.dart';
+import 'enter_password_dialog.dart';
 
-/// Opens the change-password dialog. Once the password is changed, the
-/// dialog closes and a confirmation is shown.
+/// Verifies the current password, then asks for a new one. Shows a
+/// confirmation once the password is changed.
 Future<void> showChangePasswordDialog(BuildContext context) async {
+  final currentPassword = await showEnterPasswordDialog(context);
+  if (currentPassword == null || !context.mounted) return;
+
   final changed = await showShadDialog<bool>(
     context: context,
-    builder: (_) => const ChangePasswordDialog(),
+    builder: (_) => NewPasswordDialog(currentPassword: currentPassword),
   );
   if (changed != true || !context.mounted) return;
 
@@ -36,15 +40,17 @@ Future<void> showChangePasswordDialog(BuildContext context) async {
   );
 }
 
-class ChangePasswordDialog extends ConsumerStatefulWidget {
-  const ChangePasswordDialog({super.key});
+class NewPasswordDialog extends ConsumerStatefulWidget {
+  const NewPasswordDialog({super.key, required this.currentPassword});
+
+  /// Already verified; the backend needs it again to make the change.
+  final String currentPassword;
 
   @override
-  ConsumerState<ChangePasswordDialog> createState() =>
-      _ChangePasswordDialogState();
+  ConsumerState<NewPasswordDialog> createState() => _NewPasswordDialogState();
 }
 
-class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
+class _NewPasswordDialogState extends ConsumerState<NewPasswordDialog> {
   final _formKey = GlobalKey<ShadFormState>();
   String _newPassword = '';
 
@@ -55,10 +61,17 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     final ok = await ref
         .read(changePasswordControllerProvider.notifier)
         .submit(
-          currentPassword: form.value['currentPassword'] as String,
+          currentPassword: widget.currentPassword,
           newPassword: form.value['newPassword'] as String,
         );
     if (ok && mounted) Navigator.of(context).pop(true);
+  }
+
+  String? _validateNewPassword(String value) {
+    if (value == widget.currentPassword) {
+      return 'Use a different password from your current one';
+    }
+    return Validators.newPassword(value);
   }
 
   @override
@@ -67,7 +80,7 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     final busy = state.isLoading;
 
     return ShadDialog(
-      title: const Text('Change password'),
+      title: const Text('Create new password'),
       description: const Text(
         'You will stay signed in on this device. '
         'Other devices will be signed out.',
@@ -100,20 +113,11 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
                   const SizedBox(height: 16),
                 ],
                 AppPasswordField(
-                  id: 'currentPassword',
-                  label: 'Current password',
-                  placeholder: 'Enter your current password',
-                  textInputAction: TextInputAction.next,
-                  validator: (v) => Validators.required(v, 'Current password'),
-                  enabled: !busy,
-                ),
-                const SizedBox(height: 16),
-                AppPasswordField(
                   id: 'newPassword',
                   label: 'New password',
                   placeholder: 'At least 8 characters',
                   textInputAction: TextInputAction.next,
-                  validator: Validators.password,
+                  validator: _validateNewPassword,
                   onChanged: (v) => _newPassword = v,
                   enabled: !busy,
                 ),

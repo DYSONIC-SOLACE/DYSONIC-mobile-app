@@ -10,6 +10,7 @@ import '../../widget/app_info_row.dart';
 import '../../widget/app_section.dart';
 import '../../widget/app_status_pill.dart';
 import '../../widget/async_value_view.dart';
+import '../../widget/device_gate.dart';
 import '../../widget/soft_gradient_background.dart';
 import '../../widget/staggered_entrance.dart';
 import '../status/widgets/status_tone.dart';
@@ -56,14 +57,16 @@ class ConnectionScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               children: [
-                AsyncValueView<DeviceInfo>(
+                AsyncValueView<DeviceInfo?>(
                   value: ref.watch(deviceInfoProvider),
                   onRetry: () => ref.invalidate(deviceInfoProvider),
-                  data: (info) => StaggeredEntrance(
-                    index: 0,
-                    offset: const Offset(0, 16),
-                    child: _DeviceSection(info: info),
-                  ),
+                  data: (info) => info == null
+                      ? const NoDeviceView()
+                      : StaggeredEntrance(
+                          index: 0,
+                          offset: const Offset(0, 16),
+                          child: _DeviceSection(info: info),
+                        ),
                 ),
               ],
             ),

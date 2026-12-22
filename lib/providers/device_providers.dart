@@ -4,14 +4,19 @@ import '../core/env.dart';
 import '../data/device/device_info.dart';
 import '../data/device/device_repository.dart';
 import '../data/device/mock_device_repository.dart';
+import 'session_provider.dart';
 
 final deviceRepositoryProvider = Provider<DeviceRepository>((ref) {
   if (Env.useMock) return MockDeviceRepository();
   throw UnimplementedError('ApiDeviceRepository is not written yet.');
 });
 
-final deviceInfoProvider = FutureProvider.autoDispose<DeviceInfo>(
+/// The registered device, or null if there is none.
+final deviceInfoProvider = FutureProvider<DeviceInfo?>(
   (ref) async {
+    // Load again when a different person signs in.
+    ref.watch(sessionProvider.select((session) => session?.user.id));
+
     final result = await ref.watch(deviceRepositoryProvider).fetchDeviceInfo();
     return result.when(
       onSuccess: (info) => info,
@@ -20,4 +25,8 @@ final deviceInfoProvider = FutureProvider.autoDispose<DeviceInfo>(
   },
   // Riverpod 3 retries failed providers by default; show the error instead.
   retry: (_, _) => null,
+);
+
+final hasDeviceProvider = Provider<bool>(
+  (ref) => ref.watch(deviceInfoProvider).value != null,
 );

@@ -45,8 +45,8 @@ class _EnterPasswordDialogState extends ConsumerState<EnterPasswordDialog> {
     final busy = state.isLoading;
 
     return ShadDialog(
-      title: const Text('Enter Password'),
-      description: const Text('To proceed, enter your current password'),
+      title: const Text('Verify it’s you'),
+      description: const Text('Enter your current password to continue.'),
       actions: [
         AppButton(
           label: 'Cancel',
@@ -55,32 +55,34 @@ class _EnterPasswordDialogState extends ConsumerState<EnterPasswordDialog> {
           onPressed: busy ? null : () => Navigator.of(context).pop(),
         ),
         AppButton(
-          label: 'OK',
+          label: 'Continue',
           expand: false,
           isLoading: busy,
           onPressed: _submit,
         ),
       ],
-      child: ShadForm(
-        key: _formKey,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (state.failure != null) ...[
-                AuthErrorAlert(failure: state.failure!),
-                const SizedBox(height: 16),
+      child: SingleChildScrollView(
+        child: ShadForm(
+          key: _formKey,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.failure != null) ...[
+                  AuthErrorAlert(failure: state.failure!),
+                  const SizedBox(height: 16),
+                ],
+                AppPasswordField(
+                  label: 'Current password',
+                  placeholder: 'Enter your current password',
+                  textInputAction: TextInputAction.done,
+                  validator: (v) => Validators.required(v, 'Current password'),
+                  enabled: !busy,
+                ),
               ],
-              AppPasswordField(
-                label: 'Password',
-                placeholder: 'enter password',
-                textInputAction: TextInputAction.done,
-                validator: (v) => Validators.required(v, 'Password'),
-                enabled: !busy,
-              ),
-            ],
+            ),
           ),
         ),
       ),
