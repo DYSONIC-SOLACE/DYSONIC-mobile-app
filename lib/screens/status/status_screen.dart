@@ -91,6 +91,10 @@ class _StatusCards extends StatelessWidget {
       _SourceTankCard(tank: status.sourceTank),
       _HeatingTankCard(tank: status.heatingTank),
       _DryingTrayCard(tray: status.dryingTray),
+      _DesalinatedCard(
+        water: status.desalinatedWater,
+        state: status.cleanWater,
+      ),
     ];
 
     return Column(
@@ -197,6 +201,23 @@ class _DryingTrayCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _DesalinatedCard extends StatelessWidget {
+  const _DesalinatedCard({required this.water, required this.state});
+
+  final TankLevel water;
+  final CleanWaterState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatusCard(
+      index: 4,
+      title: 'Desalinated Chamber',
+      badge: StatusBadge(state.label),
+      children: [WaterLevelBlock(level: water)],
     );
   }
 }

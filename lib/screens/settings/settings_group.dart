@@ -13,6 +13,7 @@ final settingsGroups = <SettingsGroup>[
       SettingsItem(
         label: 'Connection and Data',
         icon: LucideIcons.wifi,
+        requiresDevice: true,
         onTap: (context, _) => context.push(AppRoutes.connection),
       ),
       SettingsItem(

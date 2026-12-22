@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../providers/device_providers.dart';
 import '../../../providers/session_provider.dart';
 import '../../../providers/setting_provider.dart';
 import '../../../widget/coming_soon.dart';
@@ -17,6 +18,7 @@ class SettingsGroupSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(sessionProvider)?.user.role;
     final settings = ref.watch(settingsProvider);
+    final hasDevice = ref.watch(hasDeviceProvider);
     final theme = ShadTheme.of(context);
 
     if (role == null) return const SizedBox.shrink();
@@ -47,6 +49,7 @@ class SettingsGroupSection extends ConsumerWidget {
                   Divider(height: 1, color: theme.colorScheme.border),
                 _SettingsTile(
                   item: item,
+                  enabled: hasDevice || !item.requiresDevice,
                   isDanger: group.isDanger,
                   value: item.value?.call(settings),
                   onTap: () => item.onTap != null
@@ -67,11 +70,13 @@ class _SettingsTile extends StatelessWidget {
     required this.item,
     required this.onTap,
     this.value,
+    this.enabled = true,
     this.isDanger = false,
   });
 
   final SettingsItem item;
   final String? value;
+  final bool enabled;
   final bool isDanger;
   final VoidCallback onTap;
 
@@ -81,37 +86,41 @@ class _SettingsTile extends StatelessWidget {
     final textTheme = ShadTheme.of(context).textTheme;
     final accent = isDanger ? colors.destructive : colors.foreground;
 
-    return ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: Container(
-        width: 36,
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isDanger
-                ? colors.destructive.withValues(alpha: 0.4)
-                : colors.border,
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: ListTile(
+        enabled: enabled,
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isDanger
+                  ? colors.destructive.withValues(alpha: 0.4)
+                  : colors.border,
+            ),
           ),
+          child: Icon(item.icon, size: 18, color: accent),
         ),
-        child: Icon(item.icon, size: 18, color: accent),
-      ),
-      title: Text(item.label, style: textTheme.small.copyWith(color: accent)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (value != null) ...[
-            Text(value!, style: textTheme.muted),
-            const SizedBox(width: 8),
+        title: Text(item.label, style: textTheme.small.copyWith(color: accent)),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value != null) ...[
+              Text(value!, style: textTheme.muted),
+              const SizedBox(width: 8),
+            ],
+            Icon(
+              LucideIcons.chevronRight,
+              size: 18,
+              color: colors.mutedForeground,
+            ),
           ],
-          Icon(
-            LucideIcons.chevronRight,
-            size: 18,
-            color: colors.mutedForeground,
-          ),
-        ],
+        ),
       ),
     );
   }

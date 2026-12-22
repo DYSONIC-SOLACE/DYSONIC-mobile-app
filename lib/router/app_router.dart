@@ -20,6 +20,7 @@ import '../screens/splash/splash_screen.dart';
 import '../screens/settings/connection_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
 import '../widget/app_shell.dart';
+import '../widget/device_gate.dart';
 import '../data/legal/privacy_content.dart';
 import '../data/legal/terms_content.dart';
 import '../screens/legal/legal_document_screens.dart';
@@ -55,7 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (_, _) => const HomeScreen(),
+                builder: (_, _) =>
+                    const DeviceGate(title: 'Dashboard', child: HomeScreen()),
               ),
             ],
           ),
@@ -63,7 +65,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.status,
-                builder: (_, _) => const StatusScreen(),
+                builder: (_, _) =>
+                    const DeviceGate(title: 'Status', child: StatusScreen()),
               ),
             ],
           ),
@@ -130,7 +133,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.connection,
         builder: (_, _) => const ConnectionScreen(),
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.account,
         builder: (_, _) => const AccountScreen(),
       ),

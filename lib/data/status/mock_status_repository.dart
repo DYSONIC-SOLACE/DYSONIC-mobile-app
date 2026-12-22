@@ -11,7 +11,7 @@ class MockStatusRepository implements StatusRepository {
     return Success(
       SystemStatus(
         sourceTank: const SourceWaterTank(
-          water: TankLevel(liters: 780, capacityLiters: 1000),
+          water: TankLevel(liters: 4.7, capacityLiters: 6),
           refillValve: ValveState.closed,
         ),
         heatingTank: const HeatingTank(
@@ -19,7 +19,6 @@ class MockStatusRepository implements StatusRepository {
           water: TankLevel(liters: 560, capacityLiters: 1000),
           saltPpm: 24573,
           saltDrainLimitPpm: 24000,
-        
           drainValve: ValveState.closed,
         ),
         dryingTray: SaltDryingTray(
@@ -28,6 +27,7 @@ class MockStatusRepository implements StatusRepository {
           incomingSaltPpm: 23870,
           dryingElapsed: const Duration(hours: 6, minutes: 48),
         ),
+        desalinatedWater: const TankLevel(liters: 2, capacityLiters: 6),
       ),
     );
   }

@@ -4,23 +4,27 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../theme/app_brand.dart';
 import '../../../theme/app_motion.dart';
 
-/// Outlined track with a teal gradient fill that animates to [fraction].
+/// Outlined track with a gradient fill that animates to [fraction].
 class GradientProgressBar extends StatelessWidget {
   const GradientProgressBar({
     super.key,
     required this.fraction,
+    this.colors = const [AppBrand.waterDeep, AppBrand.waterLight],
     this.semanticLabel,
   });
 
   /// 0.0 to 1.0.
   final double fraction;
+
+  /// Gradient of the fill, left to right. Defaults to the water colors.
+  final List<Color> colors;
   final String? semanticLabel;
 
   static const double _height = 9;
 
   @override
   Widget build(BuildContext context) {
-    final colors = ShadTheme.of(context).colorScheme;
+    final scheme = ShadTheme.of(context).colorScheme;
     final radius = BorderRadius.circular(_height);
 
     return Semantics(
@@ -29,9 +33,9 @@ class GradientProgressBar extends StatelessWidget {
       child: Container(
         height: _height + 2,
         decoration: BoxDecoration(
-          color: colors.card,
+          color: scheme.card,
           borderRadius: radius,
-          border: Border.all(color: colors.border),
+          border: Border.all(color: scheme.border),
         ),
         child: ClipRRect(
           borderRadius: radius,
@@ -43,13 +47,11 @@ class GradientProgressBar extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: value,
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppBrand.waterDeep, AppBrand.waterLight],
-                    ),
+                    gradient: LinearGradient(colors: colors),
                   ),
-                  child: SizedBox.expand(),
+                  child: const SizedBox.expand(),
                 ),
               ),
             ),

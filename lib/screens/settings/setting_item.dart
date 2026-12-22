@@ -13,6 +13,7 @@ class SettingsItem {
     required this.label,
     required this.icon,
     this.onTap, // null = "Coming soon" toast
+    this.requiresDevice = false, // in the constructor
     this.value,
     this.roles, // null = visible to everyone
   });
@@ -21,12 +22,13 @@ class SettingsItem {
   final IconData icon;
   final SettingsAction? onTap;
 
-  /// Optional text shown before the chevron (e.g. the current theme).
+  /// Optional text  shown before the chevron (e.g. the current theme).
   final String Function(AppSettings settings)? value;
 
   final Set<UserRole>? roles;
 
   bool isVisibleFor(UserRole role) => roles == null || roles!.contains(role);
+  final bool requiresDevice; // with the other fields
 }
 
 /// A rounded card of rows, with an optional heading above it.

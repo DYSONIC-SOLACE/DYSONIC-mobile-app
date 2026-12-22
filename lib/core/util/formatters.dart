@@ -21,7 +21,7 @@ abstract final class Formatters {
     (_) => ',',
   );
 
-  /// 3.8412 -> "3.84".
+  /// 3.8412 -> "3.8".
   static String decimal(num value, {int digits = 1}) =>
       value.toStringAsFixed(digits);
 
@@ -48,7 +48,10 @@ abstract final class Formatters {
     };
   }
 
-  static String liters(num value) => '${number(value)} L';
+  /// 4.7 -> "4.7 L", 1000 -> "1,000 L".
+  static String liters(num value) => value == value.roundToDouble()
+      ? '${number(value)} L'
+      : '${decimal(value)} L';
 
   static String ppm(num value) => '${number(value)} ppm';
 
@@ -64,14 +67,11 @@ abstract final class Formatters {
     final current = now ?? DateTime.now();
     final today = DateTime(current.year, current.month, current.day);
     final day = DateTime(time.year, time.month, time.day);
-    final clock =
-        '${time.hour.toString().padLeft(2, '0')}:'
-        '${time.minute.toString().padLeft(2, '0')}';
 
     return switch (today.difference(day).inDays) {
-      0 => 'Today $clock',
-      1 => 'Yesterday $clock',
-      _ => '${day.day} ${_months[day.month - 1]} $clock',
+      0 => 'Today ${clock(time)}',
+      1 => 'Yesterday ${clock(time)}',
+      _ => '${day.day} ${_months[day.month - 1]} ${clock(time)}',
     };
   }
 }

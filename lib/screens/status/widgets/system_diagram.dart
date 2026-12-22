@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -8,437 +8,427 @@ import '../../../theme/app_brand.dart';
 import '../../../theme/app_motion.dart';
 import '../status_presentation.dart';
 
-/// A live picture of the system, top to bottom: tanks that fill to their
-/// real levels, pipes that light up when a valve is open, and numbered
-/// badges that match the cards below.
-class SystemDiagram extends StatelessWidget {
+const _water = [AppBrand.waterLight, AppBrand.waterDeep];
+const _salt = [AppBrand.saltLight, AppBrand.saltDeep];
+
+/// Where the drain limit sits inside the salt half of the heating chamber.
+const _limitAt = 0.85;
+
+/// A live picture of the system: source, heating, then the two outputs.
+class SystemDiagram extends StatefulWidget {
   const SystemDiagram({super.key, required this.status});
 
   final SystemStatus status;
 
-  /// Widest the diagram gets. Lower it to make the diagram smaller.
-  static const double _maxWidth = 170;
+  @override
+  State<SystemDiagram> createState() => _SystemDiagramState();
+}
+
+class _SystemDiagramState extends State<SystemDiagram>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _motion.stop();
+    } else if (!_motion.isAnimating) {
+      _motion.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
-    final colors = theme.colorScheme;
-    final heating = status.heatingTank;
+    final source = widget.status.sourceTank;
+    final heating = widget.status.heatingTank;
+    final tray = widget.status.dryingTray;
+    final desalinated = widget.status.desalinatedWater;
+    final collecting =
+        widget.status.cleanWater == CleanWaterState.collecting;
 
-    final heatingOutline = heating.condition == TankCondition.normal
-        ? colors.mutedForeground
-        : heating.condition.tone.resolve(theme);
+    final border = theme.colorScheme.mutedForeground;
+    final conditionColor = heating.condition.tone.resolve(theme);
+    final saltRatio = heating.saltDrainLimitPpm <= 0
+        ? 0.0
+        : heating.saltPpm / heating.saltDrainLimitPpm;
 
-    return Semantics(
-      label: _describe(status),
-      excludeSemantics: true,
+    Widget liquid(double level, List<Color> colors, {Color? limit}) =>
+        _Liquid(level: level, colors: colors, motion: _motion, limit: limit);
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxWidth),
-          child: AspectRatio(
-            aspectRatio: _DiagramPainter.width / _DiagramPainter.height,
-            child: TweenAnimationBuilder<_Levels>(
-              // Starts empty on first build, then glides between updates.
-              tween: _LevelsTween(
-                begin: const _Levels(),
-                end: _Levels.of(status),
-              ),
-              duration: AppMotion.slow * 2,
-              curve: AppMotion.emphasized,
-              builder: (context, levels, _) => CustomPaint(
-                size: Size.infinite,
-                painter: _DiagramPainter(
-                  levels: levels,
-                  refillOpen: status.sourceTank.refillValve == ValveState.open,
-                  drainOpen: heating.drainValve == ValveState.open,
-                  collecting: status.cleanWater == CleanWaterState.collecting,
-                  showSteam: heating.water.fraction > 0,
-                  outline: colors.mutedForeground,
-                  heatingOutline: heatingOutline,
-                  surface: colors.card,
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: Column(
+            children: [
+              FractionallySizedBox(
+                widthFactor: 0.6,
+                child: _Vessel(
+                  height: 84,
+                  border: border,
+                  liquid: liquid(source.water.fraction, _water),
+                  child: Center(
+                    child: _Tag(
+                      number: 1,
+                      title: 'Source water',
+                      value: '${source.water.percent}%',
+                    ),
+                  ),
                 ),
               ),
-            ),
+              _Pipe(
+                open: source.refillValve == ValveState.open,
+                color: AppBrand.waterLight,
+                motion: _motion,
+              ),
+              FractionallySizedBox(
+                widthFactor: 0.9,
+                child: _Vessel(
+                  height: 132,
+                  border: heating.condition == TankCondition.normal
+                      ? border
+                      : conditionColor,
+                  liquid: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: liquid(heating.water.fraction, _water)),
+                      Container(width: 2, color: border),
+                      Expanded(
+                        child: liquid(
+                          saltRatio * _limitAt,
+                          _salt,
+                          limit: theme.colorScheme.destructive,
+                        ),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _Tag(
+                          number: 2,
+                          title: 'Heating chamber',
+                          value: heating.condition.label,
+                          valueColor: conditionColor,
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Center(
+                                child: _Tag(
+                                  title: 'Water',
+                                  value: '${heating.water.percent}%',
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: _Tag(
+                                  title: 'Salt',
+                                  value: '${(saltRatio * 100).round()}%',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Pipe(
+                      open: heating.drainValve == ValveState.open,
+                      color: AppBrand.saltLight,
+                      motion: _motion,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _Pipe(
+                      open: collecting,
+                      color: AppBrand.waterLight,
+                      motion: _motion,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Vessel(
+                      height: 92,
+                      border: border,
+                      // The backend sends no tray level, so the phase
+                      // stands in for it.
+                      liquid: liquid(switch (tray.phase) {
+                        DryingPhase.idle => 0,
+                        DryingPhase.drying => 0.35,
+                        DryingPhase.done => 0.7,
+                      }, _salt),
+                      child: Center(
+                        child: _Tag(
+                          number: 3,
+                          title: 'Salt drying',
+                          value: tray.phase.label,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _Vessel(
+                      height: 92,
+                      border: border,
+                      liquid: liquid(desalinated.fraction, _water),
+                      child: Center(
+                        child: _Tag(
+                          number: 4,
+                          title: 'Desalinated',
+                          value: '${desalinated.percent}%',
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  static String _describe(SystemStatus s) {
-    String valve(ValveState v) => v == ValveState.open ? 'open' : 'closed';
-
-    return 'System diagram. '
-        'Source water tank ${s.sourceTank.water.percent} percent full, '
-        'refill valve ${valve(s.sourceTank.refillValve)}. '
-        'Heating tank ${s.heatingTank.water.percent} percent full, '
-        'salt at ${(s.heatingTank.saltFraction * 100).round()} percent of '
-        'the drain limit, drain valve ${valve(s.heatingTank.drainValve)}. '
-        'Salt drying tray ${s.dryingTray.phase.label}. '
-        'Clean water ${s.cleanWater.label}.';
-  }
 }
 
-/// How full each vessel is, 0.0 to 1.0. Animated as one value.
-@immutable
-class _Levels {
-  const _Levels({
-    this.source = 0,
-    this.heating = 0,
-    this.salt = 0,
-    this.tray = 0,
-    this.clean = 0,
+/// An outlined tank: [liquid] behind, [child] on top.
+class _Vessel extends StatelessWidget {
+  const _Vessel({
+    required this.height,
+    required this.border,
+    required this.liquid,
+    required this.child,
   });
 
-  factory _Levels.of(SystemStatus status) => _Levels(
-    source: status.sourceTank.water.fraction,
-    heating: status.heatingTank.water.fraction,
-    salt: status.heatingTank.saltFraction,
-    // The backend sends no tray or clean-water level, so the phase and
-    // state stand in for them.
-    tray: switch (status.dryingTray.phase) {
-      DryingPhase.idle => 0,
-      DryingPhase.drying => 0.45,
-      DryingPhase.done => 0.85,
-    },
-    clean: switch (status.cleanWater) {
-      CleanWaterState.idle => 0,
-      CleanWaterState.collecting => 0.5,
-    },
-  );
-
-  final double source;
-  final double heating;
-  final double salt;
-  final double tray;
-  final double clean;
-
-  static _Levels lerp(_Levels a, _Levels b, double t) => _Levels(
-    source: lerpDouble(a.source, b.source, t)!,
-    heating: lerpDouble(a.heating, b.heating, t)!,
-    salt: lerpDouble(a.salt, b.salt, t)!,
-    tray: lerpDouble(a.tray, b.tray, t)!,
-    clean: lerpDouble(a.clean, b.clean, t)!,
-  );
+  final double height;
+  final Color border;
+  final Widget liquid;
+  final Widget child;
 
   @override
-  bool operator ==(Object other) =>
-      other is _Levels &&
-      other.source == source &&
-      other.heating == heating &&
-      other.salt == salt &&
-      other.tray == tray &&
-      other.clean == clean;
-
-  @override
-  int get hashCode => Object.hash(source, heating, salt, tray, clean);
-}
-
-class _LevelsTween extends Tween<_Levels> {
-  _LevelsTween({super.begin, super.end});
-
-  @override
-  _Levels lerp(double t) => _Levels.lerp(begin!, end!, t);
-}
-
-// Shapes, in a fixed design space (186 x 280). They are getters, not
-// top-level finals, so a hot reload picks up edits to them.
-RRect _r(double l, double t, double r, double b, double radius) =>
-    RRect.fromLTRBR(l, t, r, b, Radius.circular(radius));
-
-Path _pathOf(List<RRect> shapes) {
-  final path = Path();
-  for (final shape in shapes) {
-    path.addRRect(shape);
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: ShadTheme.of(context).colorScheme.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: border, width: 2.5),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(13.5),
+        child: Stack(fit: StackFit.expand, children: [liquid, child]),
+      ),
+    );
   }
-  return path;
 }
 
-/// A polygon whose corners are softened with curves of the given [radius].
-Path _roundedPolygon(List<Offset> points, double radius) {
-  final path = Path();
-  for (var i = 0; i < points.length; i++) {
-    final previous = points[(i - 1 + points.length) % points.length];
-    final current = points[i];
-    final next = points[(i + 1) % points.length];
-
-    final toPrevious = previous - current;
-    final toNext = next - current;
-    final start = current + toPrevious / toPrevious.distance * radius;
-    final end = current + toNext / toNext.distance * radius;
-
-    if (i == 0) {
-      path.moveTo(start.dx, start.dy);
-    } else {
-      path.lineTo(start.dx, start.dy);
-    }
-    path.quadraticBezierTo(current.dx, current.dy, end.dx, end.dy);
-  }
-  return path..close();
-}
-
-typedef _PipeShape = ({RRect body, List<RRect> collars});
-
-// 1. Source tank.
-Path get _sourceBody => _pathOf([_r(53, 14, 131, 80, 10)]);
-Path get _sourceParts => _pathOf([_r(81, 8, 104, 16, 3)]);
-
-// 2. Heating tank: cut top-left corner, a nozzle on each side.
-Path get _heatingBody => _roundedPolygon(const [
-  Offset(33, 152),
-  Offset(60, 127),
-  Offset(152, 127),
-  Offset(152, 194),
-  Offset(33, 194),
-], 8);
-Path get _heatingParts =>
-    _pathOf([_r(24, 164, 34, 183, 4), _r(151, 164, 161, 183, 4)]);
-
-// 3. Drying tray.
-Path get _trayBody => _pathOf([_r(8, 239, 128, 270, 8)]);
-
-// Clean water container.
-Path get _cleanBody => _pathOf([_r(137, 236, 177, 275, 8)]);
-Path get _cleanParts => _pathOf([_r(150, 229, 167, 238, 3)]);
-
-// Pipes, each with a ring (valve) at its ends.
-_PipeShape get _refillPipe => (
-  body: _r(86.5, 80, 97.5, 127, 3),
-  collars: [_r(83.5, 80, 100.5, 87, 2.5), _r(83.5, 119, 100.5, 126, 2.5)],
-);
-_PipeShape get _drainPipe => (
-  body: _r(86.5, 194, 97.5, 239, 3),
-  collars: [_r(83.5, 194, 100.5, 201, 2.5), _r(83.5, 232, 100.5, 239, 2.5)],
-);
-_PipeShape get _cleanPipe => (
-  body: _r(127, 249, 138, 257, 3),
-  collars: [_r(133, 246, 137, 260, 2)],
-);
-
-class _DiagramPainter extends CustomPainter {
-  const _DiagramPainter({
-    required this.levels,
-    required this.refillOpen,
-    required this.drainOpen,
-    required this.collecting,
-    required this.showSteam,
-    required this.outline,
-    required this.heatingOutline,
-    required this.surface,
+/// A readable label over the liquid.
+class _Tag extends StatelessWidget {
+  const _Tag({
+    required this.title,
+    required this.value,
+    this.number,
+    this.valueColor,
   });
 
-  static const double width = 186;
-  static const double height = 280;
-  static const double _stroke = 2.5;
-  static const double _badgeSize = 13;
+  final String title;
+  final String value;
+  final int? number;
+  final Color? valueColor;
 
-  final _Levels levels;
-  final bool refillOpen;
-  final bool drainOpen;
-  final bool collecting;
-  final bool showSteam;
-  final Color outline;
-  final Color heatingOutline;
-  final Color surface;
+  @override
+  Widget build(BuildContext context) {
+    final theme = ShadTheme.of(context);
+    final text = theme.textTheme.small;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.card.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              number == null ? title : '$number · $title',
+              style: text.copyWith(fontSize: 12),
+            ),
+            Text(
+              value,
+              style: text.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: valueColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Liquid that glides to [level] and has a moving surface.
+class _Liquid extends StatelessWidget {
+  const _Liquid({
+    required this.level,
+    required this.colors,
+    required this.motion,
+    this.limit,
+  });
+
+  final double level;
+  final List<Color> colors;
+  final Animation<double> motion;
+
+  /// If set, draws the drain limit line in this color.
+  final Color? limit;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: level.clamp(0.0, 1.0)),
+      duration: AppMotion.slow * 2,
+      curve: AppMotion.emphasized,
+      builder: (context, value, _) => CustomPaint(
+        size: Size.infinite,
+        painter: _LiquidPainter(value, colors, motion, limit),
+      ),
+    );
+  }
+}
+
+class _LiquidPainter extends CustomPainter {
+  _LiquidPainter(this.level, this.colors, this.motion, this.limit)
+    : super(repaint: motion);
+
+  final double level;
+  final List<Color> colors;
+  final Animation<double> motion;
+  final Color? limit;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..scale(size.width / width, size.height / height);
+    if (level > 0) {
+      final top = size.height * (1 - level);
+      final path = Path()..moveTo(0, size.height);
+      for (var x = 0.0; x <= size.width + 4; x += 4) {
+        final wave = math.sin((x / 40 + motion.value) * 2 * math.pi) * 2;
+        path.lineTo(x, top + wave);
+      }
+      path
+        ..lineTo(size.width, size.height)
+        ..close();
 
-    // Pipes first, so the vessels sit on top and hide where they join.
-    _drawPipe(
-      canvas,
-      _refillPipe,
-      open: refillOpen,
-      flowColor: AppBrand.waterLight,
-    );
-    _drawPipe(
-      canvas,
-      _drainPipe,
-      open: drainOpen,
-      flowColor: AppBrand.saltLight,
-    );
-    _drawPipe(
-      canvas,
-      _cleanPipe,
-      open: collecting,
-      flowColor: AppBrand.waterLight,
-    );
-
-    _drawVessel(
-      canvas,
-      body: _sourceBody,
-      parts: _sourceParts,
-      fill: levels.source,
-      topColor: AppBrand.waterLight,
-      bottomColor: AppBrand.waterDeep,
-      outlineColor: outline,
-      badge: (at: const Offset(59, 20), number: '1'),
-    );
-
-    _drawVessel(
-      canvas,
-      body: _heatingBody,
-      parts: _heatingParts,
-      fill: levels.heating,
-      // The water turns salty-yellow as it nears the drain limit.
-      topColor: Color.lerp(AppBrand.waterLight, AppBrand.saltLight, levels.salt)!,
-      bottomColor: Color.lerp(AppBrand.waterDeep, AppBrand.saltDeep, levels.salt)!,
-      outlineColor: heatingOutline,
-      badge: (at: const Offset(40, 160), number: '2'),
-    );
-    _drawHeatingDetails(canvas);
-
-    _drawVessel(
-      canvas,
-      body: _trayBody,
-      fill: levels.tray,
-      topColor: AppBrand.saltLight,
-      bottomColor: AppBrand.saltDeep,
-      outlineColor: outline,
-      badge: (at: const Offset(14, 247.5), number: '3'),
-    );
-
-    _drawVessel(
-      canvas,
-      body: _cleanBody,
-      parts: _cleanParts,
-      fill: levels.clean,
-      topColor: AppBrand.waterLight,
-      bottomColor: AppBrand.waterDeep,
-      outlineColor: outline,
-    );
-
-    canvas.restore();
-  }
-
-  void _drawPipe(
-    Canvas canvas,
-    _PipeShape pipe, {
-    required bool open,
-    required Color flowColor,
-  }) {
-    final stroke = _strokePaint(outline);
-    final surfacePaint = Paint()..color = surface;
-
-    canvas
-      ..drawRRect(pipe.body, Paint()..color = open ? flowColor : surface)
-      ..drawRRect(pipe.body, stroke);
-    for (final collar in pipe.collars) {
-      canvas
-        ..drawRRect(collar, surfacePaint)
-        ..drawRRect(collar, stroke);
-    }
-  }
-
-  void _drawVessel(
-    Canvas canvas, {
-    required Path body,
-    required double fill,
-    required Color topColor,
-    required Color bottomColor,
-    required Color outlineColor,
-    Path? parts,
-    ({Offset at, String number})? badge,
-  }) {
-    final stroke = _strokePaint(outlineColor);
-    final surfacePaint = Paint()..color = surface;
-
-    // Caps and nozzles first; the body then covers the seam.
-    if (parts != null) {
-      canvas
-        ..drawPath(parts, surfacePaint)
-        ..drawPath(parts, stroke);
-    }
-    canvas.drawPath(body, surfacePaint);
-
-    if (fill > 0) {
-      final bounds = body.getBounds();
-      final liquid = Rect.fromLTRB(
-        bounds.left,
-        bounds.bottom - bounds.height * fill,
-        bounds.right,
-        bounds.bottom,
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: colors,
+          ).createShader(Rect.fromLTRB(0, top, size.width, size.height)),
       );
-      canvas
-        ..save()
-        ..clipPath(body)
-        ..drawRect(
-          liquid,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [topColor, bottomColor],
-            ).createShader(liquid),
-        )
-        ..restore();
     }
 
-    canvas.drawPath(body, stroke);
-    if (badge != null) _drawBadge(canvas, badge.at, badge.number);
-  }
+    final limitColor = limit;
+    if (limitColor == null) return;
 
-  /// The divider inside the heating tank, and steam rising from it.
-  void _drawHeatingDetails(Canvas canvas) {
-    final divider = _strokePaint(heatingOutline)..strokeWidth = 2;
-    canvas.drawLine(const Offset(92, 127), const Offset(92, 194), divider);
-
-    if (!showSteam) return;
-    final steam = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..color = outline.withValues(alpha: 0.45);
-
-    for (final x in const [114.0, 128.0, 141.0]) {
-      final wisp = Path()
-        ..moveTo(x, 123)
-        ..cubicTo(x - 4, 117, x + 4, 112, x, 107)
-        ..cubicTo(x - 4, 102, x + 4, 99, x, 95);
-      canvas.drawPath(wisp, steam);
+    final y = size.height * (1 - _limitAt);
+    final paint = Paint()
+      ..color = limitColor
+      ..strokeWidth = 1.5;
+    for (var x = 4.0; x < size.width - 4; x += 10) {
+      canvas.drawLine(Offset(x, y), Offset(x + 5, y), paint);
     }
   }
-
-  /// Small numbered square, matching the badges on the cards below.
-  void _drawBadge(Canvas canvas, Offset at, String number) {
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(at.dx, at.dy, _badgeSize, _badgeSize),
-      const Radius.circular(3.5),
-    );
-    canvas.drawRRect(rect, Paint()..color = outline);
-
-    final text = TextPainter(
-      text: TextSpan(
-        text: number,
-        style: TextStyle(
-          color: surface,
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
-          height: 1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    text.paint(canvas, rect.center - Offset(text.width / 2, text.height / 2));
-  }
-
-  Paint _strokePaint(Color color) => Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = _stroke
-    ..strokeJoin = StrokeJoin.round
-    ..color = color;
 
   @override
-  bool shouldRepaint(_DiagramPainter old) =>
-      old.levels != levels ||
-      old.refillOpen != refillOpen ||
-      old.drainOpen != drainOpen ||
-      old.collecting != collecting ||
-      old.showSteam != showSteam ||
-      old.outline != outline ||
-      old.heatingOutline != heatingOutline ||
-      old.surface != surface;
+  bool shouldRepaint(_LiquidPainter old) =>
+      old.level != level || old.colors != colors || old.limit != limit;
+}
+
+/// A short vertical pipe. Dashes move while it is open.
+class _Pipe extends StatelessWidget {
+  const _Pipe({
+    required this.open,
+    required this.color,
+    required this.motion,
+  });
+
+  final bool open;
+  final Color color;
+  final Animation<double> motion;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ShadTheme.of(context).colorScheme;
+
+    return Center(
+      child: Container(
+        width: 14,
+        height: 24,
+        clipBehavior: Clip.hardEdge,
+        decoration: BoxDecoration(
+          color: open ? color : scheme.card,
+          border: Border.symmetric(
+            vertical: BorderSide(color: scheme.mutedForeground, width: 2.5),
+          ),
+        ),
+        child: open
+            ? CustomPaint(painter: _FlowPainter(motion, scheme.card))
+            : null,
+      ),
+    );
+  }
+}
+
+class _FlowPainter extends CustomPainter {
+  _FlowPainter(this.motion, this.color) : super(repaint: motion);
+
+  final Animation<double> motion;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final x = size.width / 2;
+    for (var y = motion.value * 10 - 10; y < size.height; y += 10) {
+      canvas.drawLine(Offset(x, y), Offset(x, y + 4), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FlowPainter old) => old.color != color;
 }

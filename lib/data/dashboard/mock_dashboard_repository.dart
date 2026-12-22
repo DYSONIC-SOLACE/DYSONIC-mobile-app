@@ -11,8 +11,8 @@ class MockDashboardRepository implements DashboardRepository {
     return Success(
       DashboardSnapshot(
         energy: const EnergyReading(
-          percent: 85,
-          volts: 12.6,
+          percent: 100,
+          volts: 12,
           state: EnergyState.charging,
         ),
         water: const WaterProduction(

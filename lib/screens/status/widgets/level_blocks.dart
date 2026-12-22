@@ -73,6 +73,7 @@ class SaltLevelBlock extends StatelessWidget {
         const SizedBox(height: 6),
         GradientProgressBar(
           fraction: tank.saltFraction,
+          colors: const [AppBrand.saltDeep, AppBrand.saltLight],
           semanticLabel: 'Salt level',
         ),
         const SizedBox(height: 6),
