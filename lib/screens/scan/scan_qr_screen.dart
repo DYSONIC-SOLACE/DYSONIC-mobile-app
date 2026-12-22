@@ -4,7 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../widget/app_button.dart';
-import '../../widget/coming_soon.dart';
+import 'widgets/device_code_dialog.dart';
 import 'widgets/scan_scaffold.dart';
 
 class ScanQrScreen extends StatefulWidget {
@@ -38,6 +38,18 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
     context.pop(value);
   }
 
+  Future<void> _enterCode() async {
+    _handled = true; // ignore camera scans while the modal is open
+    final code = await showDeviceCodeDialog(context);
+    if (!mounted) return;
+
+    if (code == null) {
+      _handled = false;
+      return;
+    }
+    context.pop(code);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
@@ -68,8 +80,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
               label: 'Enter Device Code',
               expand: false,
               icon: const Icon(LucideIcons.qrCode, size: 16),
-              // TODO: open the manual device-code entry screen.
-              onPressed: () => showComingSoon(context),
+              onPressed: _enterCode,
             ),
           ),
           const SizedBox(height: 32),

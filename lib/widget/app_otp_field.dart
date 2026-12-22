@@ -4,13 +4,17 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../theme/app_motion.dart';
 
-/// Row of single-digit boxes backed by one hidden [TextField].
+/// Which characters the boxes accept.
+enum AppCodeType { digits, alphanumeric }
+
+/// Row of single-character boxes backed by one hidden [TextField].
 /// The parent owns [controller] (so it can clear it after a wrong code).
 class AppOtpField extends StatefulWidget {
   const AppOtpField({
     super.key,
     required this.controller,
     required this.length,
+    this.type = AppCodeType.digits,
     this.focusNode,
     this.onCompleted,
     this.hasError = false,
@@ -20,9 +24,10 @@ class AppOtpField extends StatefulWidget {
 
   final TextEditingController controller;
   final int length;
+  final AppCodeType type;
   final FocusNode? focusNode;
 
-  /// Called once each time the last digit is entered.
+  /// Called once each time the last character is entered.
   final ValueChanged<String>? onCompleted;
   final bool hasError;
   final bool enabled;
@@ -74,8 +79,12 @@ class _AppOtpFieldState extends State<AppOtpField> {
 
   @override
   Widget build(BuildContext context) {
+    final isDigits = widget.type == AppCodeType.digits;
+
     return Semantics(
-      label: 'Verification code, ${widget.length} digits',
+      label: isDigits
+          ? 'Verification code, ${widget.length} digits'
+          : 'Device code, ${widget.length} characters',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled ? _focus.requestFocus : null,
@@ -90,13 +99,25 @@ class _AppOtpFieldState extends State<AppOtpField> {
                   focusNode: _focus,
                   autofocus: widget.autofocus,
                   enabled: widget.enabled,
-                  keyboardType: TextInputType.number,
+                  keyboardType: isDigits
+                      ? TextInputType.number
+                      : TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.characters,
                   textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.oneTimeCode],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: isDigits
+                      ? const [AutofillHints.oneTimeCode]
+                      : null,
                   showCursor: false,
                   enableInteractiveSelection: false,
                   inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
+                    if (isDigits)
+                      FilteringTextInputFormatter.digitsOnly
+                    else ...[
+                      FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                      _UpperCaseFormatter(),
+                    ],
                     LengthLimitingTextInputFormatter(widget.length),
                   ],
                   decoration: const InputDecoration(
@@ -177,4 +198,12 @@ class _OtpBox extends StatelessWidget {
       child: Text(character, style: theme.textTheme.h4),
     );
   }
+}
+
+class _UpperCaseFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(text: newValue.text.toUpperCase());
 }
