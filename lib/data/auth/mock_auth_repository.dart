@@ -28,6 +28,9 @@ class MockAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<Result<AuthSession?>> restoreSession() async => const Success(null);
+
+  @override
   Future<Result<AuthSession>> signInWithEmail({
     required String email,
     required String password,

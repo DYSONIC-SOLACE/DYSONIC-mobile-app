@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_assets.dart';
+import '../../providers/session_provider.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_brand.dart';
 
 /// Opening animation: the S mark glows in, a yellow glow rises from the
 /// bottom, then the mark turns into the full SOLACE wordmark.
 /// Always white (like the Figma frames), in light or dark mode.
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   /// Total length of the intro.
   static const duration = Duration(milliseconds: 3000);
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -42,10 +44,18 @@ class _SplashScreenState extends State<SplashScreen>
   );
   late final Animation<double> _swap = _phase(0.62, 0.85, Curves.easeInOut);
 
+  late final Future<void> _restore;
   bool _started = false;
 
   Animation<double> _phase(double begin, double end, Curve curve) =>
       _controller.drive(CurveTween(curve: Interval(begin, end, curve: curve)));
+
+  @override
+  void initState() {
+    super.initState();
+    // Loads the saved session while the animation plays.
+    _restore = ref.read(sessionProvider.notifier).restore();
+  }
 
   @override
   void didChangeDependencies() {
@@ -61,9 +71,9 @@ class _SplashScreenState extends State<SplashScreen>
     }
   }
 
-  /// Leaves the splash. The router's redirect sends signed-in users on to
-  /// Home. When session restore is added, await it before calling this.
-  void _finish() {
+  /// Waits for the session, then the router sends signed-in users to Home.
+  Future<void> _finish() async {
+    await _restore;
     if (!mounted) return;
     context.go(AppRoutes.welcome);
   }

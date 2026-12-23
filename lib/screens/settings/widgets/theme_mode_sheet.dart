@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../../providers/setting_provider.dart';
+import '../../../providers/settings_provider.dart';
 
 extension ThemeModeLabel on ThemeMode {
   String get label => switch (this) {

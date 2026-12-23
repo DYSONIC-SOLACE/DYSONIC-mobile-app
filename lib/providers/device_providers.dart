@@ -1,14 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/env.dart';
+import '../data/device/api_device_repository.dart';
 import '../data/device/device_info.dart';
 import '../data/device/device_repository.dart';
 import '../data/device/mock_device_repository.dart';
+import 'auth_providers.dart';
 import 'session_provider.dart';
 
 final deviceRepositoryProvider = Provider<DeviceRepository>((ref) {
   if (Env.useMock) return MockDeviceRepository();
-  throw UnimplementedError('ApiDeviceRepository is not written yet.');
+  return ApiDeviceRepository(ref.watch(dioProvider));
 });
 
 /// The registered device, or null if there is none.

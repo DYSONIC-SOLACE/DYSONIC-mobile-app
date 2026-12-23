@@ -60,7 +60,7 @@ class MockAccountRepository implements AccountRepository {
     return const Success(null);
   }
 
-     @override
+  @override
   Future<Result<void>> verifyPassword(String password) async {
     await _latency();
     if (password == 'wrongpass') {

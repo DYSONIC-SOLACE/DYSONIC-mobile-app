@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../providers/setting_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_palette.dart';
 import '../../widget/app_section.dart';
@@ -40,7 +40,7 @@ class PreferencesScreen extends ConsumerWidget {
             onPressed: () => _back(context),
           ),
         ),
-               body: SafeArea(
+        body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             children: [
@@ -59,7 +59,8 @@ class PreferencesScreen extends ConsumerWidget {
                         ),
                         _SwitchRow(
                           title: AppPalette.colorBlindSafe.label,
-                          subtitle: 'Uses colors that are easier to tell apart.',
+                          subtitle:
+                              'Uses colors that are easier to tell apart.',
                           value: settings.palette == AppPalette.colorBlindSafe,
                           onChanged: (enabled) => notifier.setPalette(
                             enabled

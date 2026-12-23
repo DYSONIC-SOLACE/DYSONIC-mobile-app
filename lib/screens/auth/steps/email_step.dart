@@ -18,21 +18,12 @@ class _EmailStepState extends ConsumerState<EmailStep> {
   final _formKey = GlobalKey<ShadFormState>();
 
   void _continue() {
-    debugPrint('Continue tapped (email step)');
-    try {
-      final form = _formKey.currentState!;
-      final valid = form.saveAndValidate();
-      debugPrint('valid: $valid, values: ${form.value}');
-      if (!valid) return;
+    final form = _formKey.currentState!;
+    if (!form.saveAndValidate()) return;
 
-      ref
-          .read(signUpFlowProvider.notifier)
-          .saveEmail((form.value['email'] as String).trim());
-      debugPrint('now on: ${ref.read(signUpFlowProvider).step}');
-    } catch (e, st) {
-      debugPrint('Continue failed: $e\n$st');
-      rethrow;
-    }
+    ref
+        .read(signUpFlowProvider.notifier)
+        .saveEmail((form.value['email'] as String).trim());
   }
 
   @override

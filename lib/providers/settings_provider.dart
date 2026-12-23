@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_settings.dart';
-import '../data/settings/setting_storage.dart';
+import '../data/settings/settings_storage.dart';
 import '../theme/app_palette.dart';
 
 /// Overridden in main() with the loaded instance.

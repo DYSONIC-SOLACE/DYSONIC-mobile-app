@@ -64,9 +64,9 @@ class NoDeviceView extends ConsumerWidget {
 
     result.when(
       onSuccess: (_) => ref.invalidate(deviceInfoProvider),
-      onFailure: (failure) => ShadToaster.of(context).show(
-        ShadToast.destructive(description: Text(failure.message)),
-      ),
+      onFailure: (failure) => ShadToaster.of(
+        context,
+      ).show(ShadToast.destructive(description: Text(failure.message))),
     );
   }
 

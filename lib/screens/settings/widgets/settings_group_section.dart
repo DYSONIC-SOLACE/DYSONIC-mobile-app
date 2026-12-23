@@ -4,7 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../providers/device_providers.dart';
 import '../../../providers/session_provider.dart';
-import '../../../providers/setting_provider.dart';
+import '../../../providers/settings_provider.dart';
 import '../../../widget/coming_soon.dart';
 import '../setting_item.dart';
 import 'settings_surface.dart';

@@ -62,19 +62,11 @@ class AuthUser {
 }
 
 class AuthSession {
-  const AuthSession({
-    required this.user,
-    required this.accessToken,
-    this.refreshToken,
-  });
+  const AuthSession({required this.user, required this.accessToken});
 
   final AuthUser user;
   final String accessToken;
-  final String? refreshToken;
 
-  AuthSession copyWith({AuthUser? user}) => AuthSession(
-    user: user ?? this.user,
-    accessToken: accessToken,
-    refreshToken: refreshToken,
-  );
+  AuthSession copyWith({AuthUser? user}) =>
+      AuthSession(user: user ?? this.user, accessToken: accessToken);
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/env.dart';
@@ -27,10 +26,6 @@ class GoogleAuthService {
       }
       return idToken;
     } on GoogleSignInException catch (e) {
-      // Temporary: remove after the Google setup is working.
-      debugPrint(
-        'GOOGLE ERR code=${e.code} desc=${e.description} details=${e.details}',
-      );
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const UnknownFailure('Google sign-in was cancelled.');
       }

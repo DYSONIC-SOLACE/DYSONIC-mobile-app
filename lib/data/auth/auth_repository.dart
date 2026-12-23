@@ -4,6 +4,9 @@ import 'otp_challenge.dart';
 import 'password_reset_grant.dart';
 
 abstract interface class AuthRepository {
+  /// Success(null) means nobody is signed in.
+  Future<Result<AuthSession?>> restoreSession();
+
   Future<Result<AuthSession>> signInWithEmail({
     required String email,
     required String password,

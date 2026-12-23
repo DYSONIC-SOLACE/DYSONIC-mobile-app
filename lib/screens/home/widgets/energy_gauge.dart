@@ -59,11 +59,7 @@ class _EnergyGaugeState extends State<EnergyGauge>
     _ringDone,
     Curves.easeOutBack,
   );
-  late final Animation<double> _glow = _interval(
-    0.4,
-    _ringDone,
-    Curves.easeIn,
-  );
+  late final Animation<double> _glow = _interval(0.4, _ringDone, Curves.easeIn);
   late final Animation<double> _burst = _interval(_ringDone, 1, Curves.linear);
 
   bool _wasVisible = false;
@@ -137,7 +133,10 @@ class _EnergyGaugeState extends State<EnergyGauge>
             dimension: diameter,
             // Animates between live updates.
             child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: energy.fraction, end: energy.fraction),
+              tween: Tween<double>(
+                begin: energy.fraction,
+                end: energy.fraction,
+              ),
               duration: AppMotion.slow,
               curve: AppMotion.emphasized,
               // Animates the entrance on each visit.
