@@ -1,74 +1,52 @@
 import 'package:dio/dio.dart';
 
-import 'otp_challenge.dart';
-import 'password_reset_grant.dart';
 import '../../core/api_guard.dart';
+import '../../core/api_paths.dart';
 import '../../core/failure.dart';
 import '../../core/token_storage.dart';
+import '../../core/util/json.dart';
 import '../../core/util/result.dart';
-import '../../services/auth_services.dart';
+import '../../services/google_auth_service.dart';
 import 'auth_repository.dart';
 import 'auth_user.dart';
+import 'otp_challenge.dart';
+import 'password_reset_grant.dart';
 
 class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository(this._dio, this._tokenStorage, this._google);
 
-  static const _requestOtpPath = '/api/auth/password-reset/request-otp';
-  static const _verifyOtpPath = '/api/auth/password-reset/verify-otp';
   final Dio _dio;
   final TokenStorage _tokenStorage;
   final GoogleAuthService _google;
 
   @override
-  Future<Result<AuthSession>> signInWithEmail({
-    required String email,
-    required String password,
-  }) => _signIn('/api/auth/sign-in/email', {
-    'email': email,
-    'password': password,
+  Future<Result<AuthSession?>> restoreSession() => guardApi(() async {
+    final token = await _tokenStorage.readAccessToken();
+    if (token == null) return null;
+
+    final res = await _dio.get<Json>(ApiPaths.me);
+    return AuthSession(user: _parseUser(res.data), accessToken: token);
   });
 
   @override
-  Future<Result<AuthSession>> signInWithGoogle() async {
-    try {
-      final idToken = await _google.getIdToken();
-      return await _signIn('/api/auth/sign-in/social', {
-        'provider': 'google',
-        'idToken': {'token': idToken},
-      });
-    } on Failure catch (f) {
-      return Err(f);
-    } catch (_) {
-      return const Err(ServerFailure());
-    }
-  }
+  Future<Result<AuthSession>> signInWithEmail({
+    required String email,
+    required String password,
+  }) => guardApi(
+    () => _createSession(ApiPaths.signInEmail, {
+      'email': email,
+      'password': password,
+    }),
+  );
 
-  /// Shared by email and Google sign-in: both return {user, token?} and the
-  /// bearer plugin also sends the token in the `set-auth-token` header.
-  Future<Result<AuthSession>> _signIn(
-    String path,
-    Map<String, dynamic> data,
-  ) async {
-    try {
-      final res = await _dio.post<Map<String, dynamic>>(path, data: data);
-      final body = res.data!;
-
-      final token =
-          res.headers.value('set-auth-token') ?? body['token'] as String?;
-      if (token == null) return const Err(ServerFailure());
-
-      final user = AuthUser.tryFromJson(body['user'] as Map<String, dynamic>);
-      if (user == null) return const Err(ForbiddenFailure());
-
-      await _tokenStorage.save(accessToken: token);
-
-      return Success(AuthSession(user: user, accessToken: token));
-    } on DioException catch (e) {
-      return Err(mapDioError(e));
-    } catch (_) {
-      return const Err(ServerFailure());
-    }
-  }
+  @override
+  Future<Result<AuthSession>> signInWithGoogle() => guardApi(() async {
+    final idToken = await _google.getIdToken();
+    return _createSession(ApiPaths.signInSocial, {
+      'provider': 'google',
+      'idToken': {'token': idToken},
+    });
+  });
 
   @override
   Future<Result<void>> signUpWithEmail({
@@ -77,7 +55,7 @@ class ApiAuthRepository implements AuthRepository {
     required String username,
     required String email,
     required String password,
-  }) => _post('/api/signup/email', {
+  }) => _post(ApiPaths.signUpEmail, {
     'firstName': firstName,
     'lastName': lastName,
     'username': username,
@@ -89,8 +67,8 @@ class ApiAuthRepository implements AuthRepository {
   Future<Result<OtpChallenge>> requestPasswordResetOtp({
     required String email,
   }) => guardApi(() async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      _requestOtpPath,
+    final res = await _dio.post<Json>(
+      ApiPaths.requestOtp,
       data: {'email': email},
     );
     return OtpChallenge.fromJson(res.data);
@@ -101,8 +79,8 @@ class ApiAuthRepository implements AuthRepository {
     required String email,
     required String otp,
   }) => guardApi(() async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      _verifyOtpPath,
+    final res = await _dio.post<Json>(
+      ApiPaths.verifyOtp,
       data: {'email': email, 'otp': otp},
     );
     final token = res.data?['token'];
@@ -114,33 +92,45 @@ class ApiAuthRepository implements AuthRepository {
   Future<Result<void>> resetPassword({
     required String token,
     required String newPassword,
-  }) => _post('/api/auth/reset-password', {
+  }) => _post(ApiPaths.resetPassword, {
     'token': token,
     'newPassword': newPassword,
   });
 
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) =>
-      _post('/api/auth/send-verification-email', {'email': email});
+      _post(ApiPaths.sendVerificationEmail, {'email': email});
 
   @override
   Future<Result<void>> signOut() async {
     try {
-      await _dio.post<void>('/api/auth/sign-out');
+      await _dio.post<void>(ApiPaths.signOut);
     } on DioException catch (_) {}
     await _google.signOut();
     await _tokenStorage.clear();
     return const Success(null);
   }
 
-  Future<Result<void>> _post(String path, Map<String, dynamic> data) async {
-    try {
-      await _dio.post<void>(path, data: data);
-      return const Success(null);
-    } on DioException catch (e) {
-      return Err(mapDioError(e));
-    } catch (_) {
-      return const Err(ServerFailure());
-    }
+  /// Shared by email and Google sign-in. The bearer plugin sends the token
+  /// in the `set-auth-token` header.
+  Future<AuthSession> _createSession(String path, Json data) async {
+    final res = await _dio.post<Json>(path, data: data);
+    final body = res.data!;
+
+    final token =
+        res.headers.value('set-auth-token') ?? body['token'] as String?;
+    if (token == null) throw const ServerFailure();
+
+    final user = _parseUser(body.object('user'));
+    await _tokenStorage.save(accessToken: token);
+    return AuthSession(user: user, accessToken: token);
   }
+
+  AuthUser _parseUser(Json? json) {
+    if (json == null) throw const ServerFailure();
+    return AuthUser.tryFromJson(json) ?? (throw const ForbiddenFailure());
+  }
+
+  Future<Result<void>> _post(String path, Json data) =>
+      guardApi(() => _dio.post<void>(path, data: data));
 }

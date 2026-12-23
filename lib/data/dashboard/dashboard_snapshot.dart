@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/failure.dart';
+import '../../core/util/json.dart';
 
 enum EnergyState {
   charging('charging', 'Charging'),
@@ -64,9 +65,9 @@ class EnergyReading {
   /// 0.0 to 1.0.
   double get fraction => (percent / 100).clamp(0.0, 1.0);
 
-  factory EnergyReading.fromJson(Map<String, dynamic> json) => EnergyReading(
-    percent: _double(json, 'percent'),
-    volts: _double(json, 'volts'),
+  factory EnergyReading.fromJson(Json json) => EnergyReading(
+    percent: json.number('percent'),
+    volts: json.number('volts'),
     state: EnergyState.parse(json['state']),
   );
 }
@@ -81,11 +82,10 @@ class WaterProduction {
   final double madeTodayLiters;
   final double litersPerHour;
 
-  factory WaterProduction.fromJson(Map<String, dynamic> json) =>
-      WaterProduction(
-        madeTodayLiters: _double(json, 'madeTodayLiters'),
-        litersPerHour: _double(json, 'litersPerHour'),
-      );
+  factory WaterProduction.fromJson(Json json) => WaterProduction(
+    madeTodayLiters: json.number('madeTodayLiters'),
+    litersPerHour: json.number('litersPerHour'),
+  );
 }
 
 @immutable
@@ -99,9 +99,9 @@ class SaltReading {
 
   bool get isOverLimit => limitPpm > 0 && ppm > limitPpm;
 
-  factory SaltReading.fromJson(Map<String, dynamic> json) => SaltReading(
-    ppm: _double(json, 'ppm').round(),
-    limitPpm: _double(json, 'limitPpm').round(),
+  factory SaltReading.fromJson(Json json) => SaltReading(
+    ppm: json.number('ppm').round(),
+    limitPpm: json.number('limitPpm').round(),
   );
 }
 
@@ -113,8 +113,8 @@ class DrainWindow {
   final DateTime start;
   final DateTime end;
 
-  factory DrainWindow.fromJson(Map<String, dynamic> json) =>
-      DrainWindow(start: _date(json, 'start'), end: _date(json, 'end'));
+  factory DrainWindow.fromJson(Json json) =>
+      DrainWindow(start: json.date('start'), end: json.date('end'));
 }
 
 @immutable
@@ -144,44 +144,21 @@ class DashboardSnapshot {
   final DateTime updatedAt;
 
   /// The only place that knows the backend's JSON keys.
-  factory DashboardSnapshot.fromJson(Map<String, dynamic> json) {
+  factory DashboardSnapshot.fromJson(Json json) {
     final nextDrain = json['nextDrain'];
 
     return DashboardSnapshot(
-      energy: EnergyReading.fromJson(_map(json, 'energy')),
-      water: WaterProduction.fromJson(_map(json, 'water')),
-      salt: SaltReading.fromJson(_map(json, 'salt')),
-      temperatureCelsius: _double(json, 'temperatureCelsius'),
-      sunlightWm2: _double(json, 'sunlightWm2'),
+      energy: EnergyReading.fromJson(json.object('energy')),
+      water: WaterProduction.fromJson(json.object('water')),
+      salt: SaltReading.fromJson(json.object('salt')),
+      temperatureCelsius: json.number('temperatureCelsius'),
+      sunlightWm2: json.number('sunlightWm2'),
       sky: SkyCondition.parse(json['sky']),
       buildupRisk: BuildupRisk.parse(json['buildupRisk']),
-      nextDrain: nextDrain is Map<String, dynamic>
-          ? DrainWindow.fromJson(nextDrain)
-          : null,
+      nextDrain: nextDrain is Json ? DrainWindow.fromJson(nextDrain) : null,
       updatedAt: json['updatedAt'] == null
           ? DateTime.now()
-          : _date(json, 'updatedAt'),
+          : json.date('updatedAt'),
     );
   }
-}
-
-// Parsing helpers: a missing or wrongly typed field becomes a ServerFailure,
-// which the UI shows as an error card instead of crashing.
-Map<String, dynamic> _map(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value is Map<String, dynamic>) return value;
-  throw const ServerFailure();
-}
-
-double _double(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value is num) return value.toDouble();
-  throw const ServerFailure();
-}
-
-DateTime _date(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  final parsed = value is String ? DateTime.tryParse(value) : null;
-  if (parsed == null) throw const ServerFailure();
-  return parsed.toLocal();
 }

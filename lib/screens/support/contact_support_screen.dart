@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/contact_luncher.dart';
+import '../../core/contact_launcher.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_brand.dart';
 import '../../widget/soft_gradient_background.dart';
@@ -29,9 +29,9 @@ class ContactSupportScreen extends StatelessWidget {
 
     await Clipboard.setData(ClipboardData(text: contact.value));
     if (!context.mounted) return;
-    ShadToaster.of(context).show(
-      ShadToast(description: Text('${contact.label} copied.')),
-    );
+    ShadToaster.of(
+      context,
+    ).show(ShadToast(description: Text('${contact.label} copied.')));
   }
 
   @override

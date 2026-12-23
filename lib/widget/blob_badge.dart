@@ -4,7 +4,11 @@ import '../theme/app_brand.dart';
 
 /// A yellow blob with [child] centered on top (used for illustrations).
 class BlobBadge extends StatelessWidget {
-  const BlobBadge({super.key, required this.child, this.size = const Size(110, 100)});
+  const BlobBadge({
+    super.key,
+    required this.child,
+    this.size = const Size(110, 100),
+  });
 
   final Widget child;
   final Size size;

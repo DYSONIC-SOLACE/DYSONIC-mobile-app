@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'providers/setting_provider.dart';
+import 'providers/settings_provider.dart';
 import 'router/app_router.dart';
 import 'theme/app_brand.dart';
 import 'theme/app_theme.dart';

@@ -54,8 +54,7 @@ class _SystemDiagramState extends State<SystemDiagram>
     final heating = widget.status.heatingTank;
     final tray = widget.status.dryingTray;
     final desalinated = widget.status.desalinatedWater;
-    final collecting =
-        widget.status.cleanWater == CleanWaterState.collecting;
+    final collecting = widget.status.cleanWater == CleanWaterState.collecting;
 
     final border = theme.colorScheme.mutedForeground;
     final conditionColor = heating.condition.tone.resolve(theme);
@@ -378,11 +377,7 @@ class _LiquidPainter extends CustomPainter {
 
 /// A short vertical pipe. Dashes move while it is open.
 class _Pipe extends StatelessWidget {
-  const _Pipe({
-    required this.open,
-    required this.color,
-    required this.motion,
-  });
+  const _Pipe({required this.open, required this.color, required this.motion});
 
   final bool open;
   final Color color;

@@ -4,14 +4,17 @@ abstract final class Env {
     'API_BASE_URL',
     defaultValue: 'https://api.example.com',
   );
-  static const mobileVerifyUrl = String.fromEnvironment('MOBILE_VERIFY_URL');
 
-  /// Must be the *Web* OAuth client ID — the same value as GOOGLE_CLIENT_ID
-  /// on the backend, so the ID token's audience matches what better-auth checks.
+  /// Must be the *Web* OAuth client ID, the same value as GOOGLE_CLIENT_ID
+  /// on the backend.
   static const googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
   );
 
-  /// Run with: --dart-define=USE_MOCK=false to hit the real backend.
-  static const useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
+  /// Mocks are on in debug and off in release.
+  /// Override with --dart-define=USE_MOCK=false.
+  static const useMock = bool.fromEnvironment(
+    'USE_MOCK',
+    defaultValue: !bool.fromEnvironment('dart.vm.product'),
+  );
 }

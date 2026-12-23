@@ -28,10 +28,16 @@ class GuardedAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> resetPassword({
-    required String token,
-    required String newPassword,
-  }) => _inner.resetPassword(token: token, newPassword: newPassword);
+  Future<Result<AuthSession?>> restoreSession() async {
+    final result = await _inner.restoreSession();
+    if (result case Success(
+      data: final session?,
+    ) when !MobileAccessPolicy.isAllowed(session.user)) {
+      await _inner.signOut();
+      return const Success(null);
+    }
+    return result;
+  }
 
   @override
   Future<Result<AuthSession>> signInWithEmail({
@@ -58,6 +64,12 @@ class GuardedAuthRepository implements AuthRepository {
     email: email,
     password: password,
   );
+
+  @override
+  Future<Result<void>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => _inner.resetPassword(token: token, newPassword: newPassword);
 
   @override
   Future<Result<void>> resendVerificationEmail({required String email}) =>

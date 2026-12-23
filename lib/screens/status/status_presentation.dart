@@ -16,7 +16,6 @@ extension TankConditionPresentation on TankCondition {
   };
 }
 
-
 extension DryingPhasePresentation on DryingPhase {
   StatusTone get tone => switch (this) {
     DryingPhase.idle => StatusTone.neutral,
